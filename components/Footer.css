@@ -142,7 +142,7 @@
   max-width: 100%;
   margin: 0;
   font-size: clamp(12px, 0.95vw, 14px);
-  line-height: 1;
+  line-height: 1.2;
 }
 
 .footer-tagline {

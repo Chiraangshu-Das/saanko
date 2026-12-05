@@ -1,0 +1,64 @@
+.catalogue-product-card.is-product-link-card {
+  cursor: pointer;
+}
+
+.catalogue-product-card.is-product-link-card:focus-visible {
+  outline: 2px solid #607b58;
+  outline-offset: 3px;
+}
+
+.catalogue-product-card.is-product-link-card .product-card-media {
+  cursor: pointer;
+}
+
+.catalogue-product-card.is-product-link-card button,
+.catalogue-product-card.is-product-link-card a,
+.catalogue-product-card.is-product-link-card input,
+.catalogue-product-card.is-product-link-card select {
+  cursor: pointer;
+}
+
+.catalogue-product-card.is-product-link-card .product-card-details {
+  cursor: pointer;
+}
+
+/*
+ * React 19.3 coordinates the shared element on the card and product page.
+ * The browser interpolates its position and size; these rules tune the pace
+ * without creating a separate asynchronous document.startViewTransition call.
+ */
+::view-transition-group(*) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(.2, .76, .24, 1);
+}
+
+::view-transition-image-pair(*) {
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+::view-transition-old(root) {
+  animation: saanko-page-out 150ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: saanko-page-in 260ms ease both;
+}
+
+@keyframes saanko-page-out {
+  to { opacity: .94; }
+}
+
+@keyframes saanko-page-in {
+  from { opacity: .96; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: .01ms !important;
+  }
+}

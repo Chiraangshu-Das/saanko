@@ -1,7 +1,9 @@
 "use client";
+
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { useCart } from "@/components/CartProvider";
 import "./Navbar.css";
 
 const navbarLinks = [
@@ -16,8 +18,6 @@ const navbarLinks = [
 const menuLinks = [
   { label: "HOME", href: "/home" },
   ...navbarLinks,
-
-  // Additional menu-only links
   { label: "CART", href: "/cart" },
   { label: "BRAND STORY", href: "/brand-story" },
 ];
@@ -49,9 +49,35 @@ function MenuIcon({ open }: { open: boolean }) {
   );
 }
 
+function CartIcon({ count }: { count: number }) {
+  return (
+    <span className="navbar-cart-icon-wrap">
+      <ShoppingBag />
+
+      {count > 0 && (
+        <span className="cart-count-badge">
+          {count > 99 ? "99+" : count}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const pathname = usePathname(); // Get the current active URL path
+  const pathname = usePathname();
+
+  const { unseenAdditions, isHydrated } = useCart();
+  const cartCount = isHydrated ? unseenAdditions : 0;
+
+  const cartLabel = `Shopping cart, ${cartCount} ${
+    cartCount === 1 ? "item" : "items"
+  }`;
+
+  // Keep category links active on their main and subcategory routes.
+  function isActiveLink(href: string) {
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   return (
     <header className="saanko-navbar">
@@ -63,17 +89,22 @@ export default function Navbar() {
 
         <nav className="navbar-column navbar-left-links">
           {navbarLinks.slice(0, 3).map((link) => (
-            <a 
-              key={link.label} 
+            <a
+              key={link.label}
               href={link.href}
-              className={pathname === link.href ? "active" : ""}
+              className={isActiveLink(link.href) ? "active" : ""}
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        <a href="/home" className={`navbar-column navbar-brand ${pathname === "/home" ? "active" : ""}`}>
+        <a
+          href="/home"
+          className={`navbar-column navbar-brand ${
+            pathname === "/home" ? "active" : ""
+          }`}
+        >
           <img
             src="/Saanko_logo.png"
             alt="Saanko - The Bridge between Tradition and modernity"
@@ -81,23 +112,25 @@ export default function Navbar() {
         </a>
 
         <nav className="navbar-column navbar-right-links">
-          {navbarLinks.slice(3).map((link, index) => (
-            <a 
-              key={link.label} 
+          {navbarLinks.slice(3).map((link) => (
+            <a
+              key={link.label}
               href={link.href}
-              className={pathname === link.href ? "active" : ""}
+              className={isActiveLink(link.href) ? "active" : ""}
             >
               {link.label}
-              {index === 2 && " |"}
             </a>
           ))}
 
-          <a 
-            href="/cart" 
-            className={`navbar-cart ${pathname === "/cart" ? "active" : ""}`}
+          <a
+            href="/cart"
+            className={`navbar-cart ${
+              pathname === "/cart" ? "active" : ""
+            }`}
+            aria-label={cartLabel}
           >
             <span className="navbar-cart-label">CART |</span>
-            <ShoppingBag />
+            <CartIcon count={cartCount} />
           </a>
         </nav>
 
@@ -125,13 +158,15 @@ export default function Navbar() {
           <img src="/Saanko_logo.png" alt="Saanko" />
         </a>
 
-        <a 
-          href="/cart" 
-          className={`mobile-cart ${pathname === "/cart" ? "active" : ""}`} 
-          aria-label="Shopping cart"
+        <a
+          href="/cart"
+          className={`mobile-cart ${
+            pathname === "/cart" ? "active" : ""
+          }`}
+          aria-label={cartLabel}
         >
           <span className="mobile-cart-label">CART |</span>
-          <ShoppingBag />
+          <CartIcon count={cartCount} />
         </a>
 
         <div className="mobile-decoration mobile-decoration-right">
@@ -142,14 +177,18 @@ export default function Navbar() {
       {/* Mobile menu panel */}
       <div className={`mobile-menu-panel ${menuOpen ? "open" : ""}`}>
         {menuLinks.map((link) => (
-          <a 
-            key={link.label} 
-            href={link.href} 
-            className={pathname === link.href ? "active" : ""}
+          <a
+            key={link.label}
+            href={link.href}
+            className={isActiveLink(link.href) ? "active" : ""}
             onClick={() => setMenuOpen(false)}
           >
             <span>{link.label}</span>
-            <ArrowRight className="menu-link-arrow" size={25} strokeWidth={1.5}/>
+            <ArrowRight
+              className="menu-link-arrow"
+              size={25}
+              strokeWidth={1.5}
+            />
           </a>
         ))}
       </div>

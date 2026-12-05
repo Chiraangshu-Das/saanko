@@ -1,15 +1,50 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import {
+  bindings,
+  defineConfig,
+  defineWorker,
+  exports,
+} from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
     name: "saanko",
-    entrypoint: "vinext/server/fetch-handler",
+
+    entrypoint: "./worker.ts",
+
     compatibilityDate: "2026-10-13",
+
     compatibilityFlags: ["nodejs_compat"],
-    assets: { notFoundHandling: "none" },
+
+    assets: {
+      notFoundHandling: "none",
+    },
+
+    exports: {
+      CatalogueDO: exports.durableObject({
+        storage: "sqlite",
+      }),
+
+      CatalogueGatewayDO: exports.durableObject({
+        storage: "sqlite",
+      }),
+    },
+
     env: {
       ASSETS: bindings.assets(),
+
       IMAGES: bindings.images(),
+
+      GOOGLE_SERVICE_ACCOUNT_JSON: bindings.secret(),
+
+      CATALOGUE: bindings.durableObject({
+        worker: "saanko",
+        exportName: "CatalogueDO",
+      }),
+
+      CATALOGUE_GATEWAYS: bindings.durableObject({
+        worker: "saanko",
+        exportName: "CatalogueGatewayDO",
+      }),
     },
   }),
 });

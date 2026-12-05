@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import CatalogueProvider from "@/components/CatalogueProvider";
+import { CartProvider } from "@/components/CartProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,15 +17,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <div className="site-layout">
-          <Navbar />
-
-          <div className="site-content">
-            {children}
-          </div>
-
-          <Footer />
-        </div>
+        <CatalogueProvider>
+          <CartProvider>
+            <div className="site-layout">
+              <Navbar />
+              <div className="site-content">{children}</div>
+              <Footer />
+            </div>
+          </CartProvider>
+        </CatalogueProvider>
       </body>
     </html>
   );

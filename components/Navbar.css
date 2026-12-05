@@ -510,3 +510,39 @@
   transform: translate(0, 0);
   color: #c93b2b;
 }
+
+
+.navbar-cart-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cart-count-badge {
+  position: absolute;
+  top: -8px;
+  right: -9px;
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+
+  border: 1px solid #fff5e9;
+  border-radius: 50px;
+
+  background: #a83225;
+  color: #fff;
+
+  font: 700 10px/1 Arial, sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+
+  pointer-events: none;
+}

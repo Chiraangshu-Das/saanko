@@ -36,6 +36,7 @@ body {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  border-top: 1px solid #aa6e3a;
 }
 
 .main-section {

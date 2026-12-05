@@ -26,7 +26,7 @@ export default function Home() {
           href="/women"
           src="/women_image.png"
           tags={[
-            { label: "Dresses & Coord Sets", href: "/women/dresses_&_coordsets" },
+            { label: "Dresses & Coord Sets", href: "/women/dresses-and-coord-sets" },
             { label: "Sarees", href: "/women/sarees" },
           ]}
           svg="/women_svg.png"
@@ -52,8 +52,8 @@ export default function Home() {
           href="/family-edit"
           src="/family_image.png"
           tags={[
-            { label: "Couple Sets", href: "/family-edit/couple_sets" },
-            { label: "Family Sets", href: "/family-edit/family_sets" },
+            { label: "Couple Sets", href: "/family-edit/couple-sets" },
+            { label: "Family Sets", href: "/family-edit/family-sets" },
           ]}
           svg="/family_svg.png"
           svgpos="right"
