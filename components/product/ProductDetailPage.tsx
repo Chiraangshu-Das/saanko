@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { TouchEvent } from "react";
+import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -218,15 +219,42 @@ function ProductGallery({
   const [galleryHeight, setGalleryHeight] = useState<number | null>(null);
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const [isZoomed, setIsZoomed] = useState(false);
-  const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [isLightboxZoomed, setIsLightboxZoomed] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     setActiveIndex(0);
-    setIsZoomed(false);
+    setIsLightboxOpen(false);
+    setIsLightboxZoomed(false);
     setImageRatio(0.78);
   }, [safeImages.join("\u001f")]);
+
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsLightboxOpen(false);
+        setIsLightboxZoomed(false);
+      } else if (event.key === "ArrowLeft" && safeImages.length > 1) {
+        setActiveIndex((current) => (current - 1 + safeImages.length) % safeImages.length);
+        setIsLightboxZoomed(false);
+      } else if (event.key === "ArrowRight" && safeImages.length > 1) {
+        setActiveIndex((current) => (current + 1) % safeImages.length);
+        setIsLightboxZoomed(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isLightboxOpen, safeImages.length]);
 
   useLayoutEffect(() => {
     const gallery = galleryRef.current;
@@ -255,6 +283,12 @@ function ProductGallery({
   function showImage(nextIndex: number) {
     if (!safeImages.length) return;
     setActiveIndex((nextIndex + safeImages.length) % safeImages.length);
+    setIsLightboxZoomed(false);
+  }
+
+  function closeLightbox() {
+    setIsLightboxOpen(false);
+    setIsLightboxZoomed(false);
   }
 
   function moveImage(direction: number) {
@@ -312,13 +346,6 @@ function ProductGallery({
           tabIndex={safeImages.length > 1 ? 0 : -1}
           onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }}
           onTouchEnd={handleTouchEnd}
-          onPointerMove={(event) => {
-            if (!isZoomed || event.pointerType === "touch") return;
-            const bounds = event.currentTarget.getBoundingClientRect();
-            const x = ((event.clientX - bounds.left) / bounds.width) * 100;
-            const y = ((event.clientY - bounds.top) / bounds.height) * 100;
-            setZoomOrigin(`${Math.max(0, Math.min(100, x))}% ${Math.max(0, Math.min(100, y))}%`);
-          }}
           onKeyDown={(event) => {
             if (event.key === "ArrowLeft") {
               event.preventDefault();
@@ -334,30 +361,17 @@ function ProductGallery({
         {safeImages.length > 0 ? (
           <button
             type="button"
-            className={`saanko-gallery-zoom-surface${isZoomed ? " is-zoomed" : ""}`}
-            onClick={(event) => {
-              if (isZoomed) {
-                setIsZoomed(false);
-                setZoomOrigin("50% 50%");
-                return;
-              }
-              const bounds = event.currentTarget.getBoundingClientRect();
-              const x = ((event.clientX - bounds.left) / bounds.width) * 100;
-              const y = ((event.clientY - bounds.top) / bounds.height) * 100;
-
-              setZoomOrigin(
-                `${Math.max(0, Math.min(100, x))}% ${Math.max(0, Math.min(100, y))}%`
-              );
-
-              setIsZoomed(true);
+            className="saanko-gallery-zoom-surface"
+            onClick={() => {
+              setIsLightboxZoomed(false);
+              setIsLightboxOpen(true);
             }}
-            aria-label={isZoomed ? "Zoom out of product image" : "Zoom in on product image"}
-            title={isZoomed ? "Click to zoom out" : "Click to zoom in"}
+            aria-label="Open product image in full screen"
+            title="View image full screen"
           >
             <img
               key={safeImages[activeIndex]}
-              className={`saanko-gallery-main-image${isZoomed ? " is-zoomed" : ""}`}
-              style={{ transformOrigin: zoomOrigin }}
+              className="saanko-gallery-main-image"
               src={safeImages[activeIndex]}
               alt={`${alt} — image ${activeIndex + 1} of ${safeImages.length}`}
               fetchPriority="high"
@@ -428,6 +442,76 @@ function ProductGallery({
         )}
         </div>
       </ProductViewTransition>
+
+      {isLightboxOpen && typeof document !== "undefined" && createPortal(
+        <div
+          className="saanko-image-lightbox-backdrop"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeLightbox();
+          }}
+        >
+          <section
+            className="saanko-image-lightbox-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${alt} enlarged product image`}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) closeLightbox();
+            }}
+          >
+            <button
+              type="button"
+              className="saanko-image-lightbox-close"
+              onClick={closeLightbox}
+              aria-label="Close enlarged product image"
+            >
+              <X size={21} />
+            </button>
+
+            <button
+              type="button"
+              className={`saanko-image-lightbox-image-button${isLightboxZoomed ? " is-zoomed" : ""}`}
+              onClick={() => setIsLightboxZoomed((current) => !current)}
+              aria-label={isLightboxZoomed ? "Fit product image to screen" : "Zoom in on product image"}
+              title={isLightboxZoomed ? "Click to fit image to screen" : "Click to zoom in"}
+            >
+              <img
+                className={`saanko-image-lightbox-image${isLightboxZoomed ? " is-zoomed" : ""}`}
+                src={safeImages[activeIndex]}
+                alt={`${alt} — enlarged image ${activeIndex + 1} of ${safeImages.length}`}
+                draggable={false}
+              />
+            </button>
+
+            {safeImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="saanko-image-lightbox-arrow is-previous"
+                  onClick={() => showImage(activeIndex - 1)}
+                  aria-label="Previous product image"
+                >
+                  <ChevronLeft size={24} />
+                </button>
+                <button
+                  type="button"
+                  className="saanko-image-lightbox-arrow is-next"
+                  onClick={() => showImage(activeIndex + 1)}
+                  aria-label="Next product image"
+                >
+                  <ChevronRight size={24} />
+                </button>
+              </>
+            )}
+            <span className="saanko-image-lightbox-counter">
+              {safeImages.length > 1 ? `${activeIndex + 1} / ${safeImages.length} · ` : ""}
+              {isLightboxZoomed ? "Tap image to fit" : "Tap image to zoom"}
+            </span>
+          </section>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
@@ -857,7 +941,7 @@ function ProductDetailContent({ slug }: Props) {
                   disabled={!whatsappNumber || !isAvailable || !selectedSize}
                   title={!whatsappNumber ? "Set VITE_SAANKO_WHATSAPP_NUMBER to enable WhatsApp requests" : "Request this product on WhatsApp"}
                 >
-                  <MessageCircle size={16} /> Request
+                  <MessageCircle size={16} /> Buy Now
                 </button>
               </div>
             )}

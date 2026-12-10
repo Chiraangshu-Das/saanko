@@ -789,7 +789,7 @@ export default function CartPage() {
                   }
                 >
                   <Check size={16} />
-                  Request selected on WhatsApp
+                  Buy now on WhatsApp
                 </button>
               </div>
             </div>

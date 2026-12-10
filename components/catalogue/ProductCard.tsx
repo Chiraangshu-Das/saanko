@@ -193,9 +193,14 @@ export default function ProductCard({
 
   const canIncreaseQuantity =
     mode === "cart" &&
-    variant.availability === "Available" &&
-    stockLimit !== null &&
-    stockLimit > safeQuantity;
+    (
+      variant.availability === "Coming Soon" ||
+      (
+        variant.availability === "Available" &&
+        stockLimit !== null &&
+        stockLimit > safeQuantity
+      )
+    );
 
   const unavailable =
     variant.availability === "Unavailable" ||
@@ -660,7 +665,7 @@ export default function ProductCard({
                   }
                 >
                   <MessageCircle size={15} />
-                  Request
+                  Buy Now
                 </button>
               </div>
             </>

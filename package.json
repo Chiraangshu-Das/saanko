@@ -2,7 +2,7 @@
 	"name": "saanko",
 	"version": "0.1.0",
 	"private": true,
-	"packageManager": "npm",
+	"packageManager": "npm@11.5.2",
 	"dependencies": {
 		"@vinext/cloudflare": "latest",
 		"lucide-react": "^1.69.0",

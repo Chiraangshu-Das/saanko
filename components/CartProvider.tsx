@@ -179,18 +179,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const limit = toPositiveInteger(maxQuantity ?? fallbackLimit, fallbackLimit);
 
     setItems((current) => {
-      const sourceLine = current.find((line) => lineKey(line) === oldKey);
-      if (!sourceLine) return current;
-      const targetLine = current.find((line) => lineKey(line) === nextKey);
+      const sourceIndex = current.findIndex((line) => lineKey(line) === oldKey);
+      if (sourceIndex === -1) return current;
+      const targetIndex = current.findIndex((line) => lineKey(line) === nextKey);
+      const sourceLine = current[sourceIndex];
+      const targetLine = targetIndex === -1 ? undefined : current[targetIndex];
       const combinedQuantity = sourceLine.quantity + (targetLine?.quantity ?? 0);
       const nextLine: CartLine = {
         ...nextIdentity,
-        quantity: Math.min(limit, Math.max(1, combinedQuantity)),
+        quantity: Math.min(
+          limit,
+          Math.max(1, combinedQuantity)
+        ),
       };
-      return [
-        ...current.filter((line) => lineKey(line) !== oldKey && lineKey(line) !== nextKey),
-        nextLine,
-      ];
+      const nextItems = current.filter(
+        (line) =>
+          lineKey(line) !== oldKey &&
+          lineKey(line) !== nextKey
+      );
+
+      // Preserve the original position of the changed cart line.
+      const insertIndex = targetIndex !== -1 && targetIndex < sourceIndex ? sourceIndex - 1 : sourceIndex;
+      nextItems.splice(insertIndex, 0, nextLine);
+      return nextItems;
     });
 
     // Move any unviewed add count to the new size key without changing the badge total.

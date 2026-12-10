@@ -41,7 +41,7 @@
   grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
   overflow: hidden;
-  background: url("/contact-background.png") center / cover no-repeat;
+  background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.242)), url("/contact-background.png") center / cover no-repeat;
 -webkit-mask-image:
   url('/torn-edge-mask-right.png'),
   linear-gradient(
@@ -138,14 +138,31 @@
 .hero-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
+
   margin-top: 22px;
+  padding: 2px 6px;
+
   color: #7f4b14;
+  background: #fff8f0;
+  border: 1px solid rgba(151, 119, 78, 0.28);
+  border-radius: 30px;
+
   text-decoration: none;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 11px;
   letter-spacing: 0.12em;
-  transition: color 0.3s ease;
+
+  box-shadow: 0 3px 10px rgba(55, 37, 20, 0.08);
+
+  transform: translate(0, -8px);
+
+  transition:
+    color 0.3s ease,
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
 }
 
 .hero-link svg {
@@ -153,7 +170,9 @@
 }
 
 .hero-link:hover {
-  color: #ff0000;
+  color: #7f4b14;
+  background: #ffffff;
+  box-shadow: 0 5px 14px rgba(55, 37, 20, 0.13);
 }
 
 .hero-link:hover svg {
@@ -345,30 +364,34 @@
     line-height: 1.3;
   }
 
-  /* STORY LINK */
   .hero-link {
     flex-shrink: 0;
     display: inline-flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: flex-start;
     gap: 5px;
+
     max-width: 100%;
     width: fit-content;
+
     margin: 0;
-    padding: 4px 0 8px;
+    padding: 1px 6px;
+
     font-size: clamp(9px, 1.25vh, 5vh);
     line-height: 1.2;
     letter-spacing: 0.08em;
     white-space: nowrap;
+
+    transform: translate(-5px, -1px);
   }
 
   .hero-link svg {
     flex-shrink: 0;
-    transform: translateY(-5px);
+    transform: none;
   }
 
   .hero-link:hover svg {
-    transform: translate(5px,-5px);
+    transform: translateX(5px);
   }
 
   /* ILLUSTRATIONS */

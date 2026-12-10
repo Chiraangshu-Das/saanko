@@ -9,37 +9,110 @@
   padding: 0 clamp(12px, 2.2vw, 30px) 42px;
   border-top: 1px solid #aa6e3a;
   color: #3d342b;
-  background: url("/contact-background.png") center / cover no-repeat;
+  background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.png") center / cover no-repeat;
   scrollbar-width: thin;
   scrollbar-color: #c8a889 transparent;
   outline: none;
 }
 
+/* PRIMARY CATEGORY FILTERS */
 .catalogue-primary-filters {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(26px, 6vw, 92px);
+  flex-wrap: nowrap;
+  gap: 12px;
   min-height: 62px;
+  padding: 8px 0;
   border-bottom: 1px solid rgba(170, 110, 58, 0.65);
   overflow-x: auto;
   scrollbar-width: none;
 }
-.catalogue-primary-filters::-webkit-scrollbar { display: none; }
+
+.catalogue-primary-filters::-webkit-scrollbar {
+  display: none;
+}
+
 .catalogue-primary-filters button {
   position: relative;
+  display: inline-flex;
   flex: 0 0 auto;
-  min-height: 62px;
-  padding: 0 2px;
-  border: 0;
-  background: transparent;
-  color: #6a5f56;
-  font: 500 16px/1.2 Georgia, "Times New Roman", serif;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  min-height: 20px;
+  padding: 10px 10px;
+
+  border: 1px solid rgba(151, 119, 78, 0.35);
+  border-radius: 30px;
+
+  background: linear-gradient(
+    145deg,
+    #fffaf1 0%,
+    #f2e5d3 55%,
+    #ead8c0 100%
+  );
+
+  color: #604832;
+
+  font: 500 14px/1.2 Georgia, "Times New Roman", serif;
   letter-spacing: 0.035em;
+
+  white-space: nowrap;
   cursor: pointer;
-  transition: color 180ms ease;
+
+  box-shadow: 0 2px 7px rgba(55, 37, 20, 0.07);
+
+  transition:
+    background 450ms ease,
+    color 350ms ease,
+    border-color 350ms ease,
+    box-shadow 350ms ease,
+    transform 350ms cubic-bezier(.22, .61, .36, 1);
 }
-.catalogue-primary-filters button::after {
+
+/* ACTIVE CATEGORY */
+
+.catalogue-primary-filters button.is-active {
+  border-color: #8e6349;
+
+  background: linear-gradient(
+    155deg,
+    #8a5132 0%,
+    #722203 50%,
+    #ffcebb 100%
+  );
+
+  color: #fff5e7;
+
+  box-shadow:
+    0 4px 12px rgba(53, 21, 33, 0.2),
+    inset 0 1px rgba(255, 255, 255, 0.13);
+}
+
+/* HOVER */
+
+.catalogue-primary-filters button:hover:not(.is-active) {
+  border-color: #a77c60;
+
+  background: linear-gradient(
+    145deg,
+    #f8ecdf 0%,
+    #ead7c2 100%
+  );
+
+  color: #432a27;
+
+  transform: translateY(-2px);
+}
+
+.catalogue-primary-filters button.is-active:hover {
+  box-shadow:
+    0 6px 15px rgba(53, 21, 33, 0.25),
+    inset 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.catalogue-primary-filters::after {
   position: absolute;
   right: 0;
   bottom: 3px;
@@ -51,10 +124,6 @@
   transform-origin: center;
   transition: transform 400ms ease;
 }
-.catalogue-primary-filters button.is-active { color: #4e6847; }
-.catalogue-primary-filters button.is-active::after { background: #4e6847; }
-.catalogue-primary-filters button:hover::after,
-.catalogue-primary-filters button.is-active::after { transform: scaleX(1); }
 
 .catalogue-search-row {
   position: relative;
@@ -162,6 +231,7 @@
 .catalogue-filter-strip {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   min-height: 39px;
   overflow-x: auto;
@@ -542,13 +612,13 @@
 
 @media (max-width: 700px) {
   .catalogue-page { padding: 0 9px 28px; }
-  .catalogue-primary-filters { justify-content: flex-start; gap: 33px; min-height: 53px; padding: 0 9px; }
-  .catalogue-primary-filters button { min-height: 53px; font-size: 14px; }
+  .catalogue-primary-filters { justify-content: center; flex-wrap: nowrap; gap: 8px; min-height: 53px; padding: 8px 3px; }
+  .catalogue-primary-filters button { min-height: 20px; font-size: 14px; }
   .catalogue-search-row { padding: 12px 3px 9px; }
   .catalogue-search { min-height: 43px; padding: 0 12px; }
   .catalogue-search input { height: 40px; font-size: 12px; }
   .catalogue-filter-row { padding-bottom: 10px; }
-  .catalogue-filter-strip { gap: 6px; min-height: 34px; }
+  .catalogue-filter-strip { gap: 6px; min-height: 34px; justify-content: flex-start;}
   .catalogue-filter-trigger, .catalogue-filter-quick, .catalogue-sort-trigger, .catalogue-selected-chip { min-height: 31px; padding: 0 10px; font-size: 11px; }
   .catalogue-sort-trigger { margin-left: 0; }
   .catalogue-results-area { padding-top: 15px; }

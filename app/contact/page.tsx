@@ -128,7 +128,7 @@ export default function ContactPage() {
             <div className="contact-orders-bottom">
               <a
                 className="whatsapp-button"
-                href="https://wa.me/919830881931?text=Hi%20Saanko,%20I%20would%20like%20to%20place%20an%20order%20or%20know%20more%20about%20your%20collection."
+                href="https://wa.me/918583852392?text=Hi%20Saanko,%20I%20would%20like%20to%20place%20an%20order%20or%20know%20more%20about%20your%20collection."
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Request orders on WhatsApp"
@@ -155,38 +155,8 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* COLUMN 3: CONTACT INFORMATION */}
-          <div className="contact-column contact-information">
-            <div className="contact-information-group">
-              <h3>DIRECT CONTACTS</h3>
-
-              <div className="contact-method">
-                <span className="contact-method-label">Email:</span>
-
-                <a href="mailto:saanko@gmail.com">
-                  <Mail
-                    size={19}
-                    strokeWidth={1.4}
-                    aria-hidden="true"
-                  />
-                  <span>saanko@gmail.com</span>
-                </a>
-              </div>
-
-              <div className="contact-method">
-                <span className="contact-method-label">Phone:</span>
-
-                <a href="tel:+919830881931">
-                  <Phone
-                    size={19}
-                    strokeWidth={1.4}
-                    aria-hidden="true"
-                  />
-                  <span>+91 9830881931</span>
-                </a>
-              </div>
-            </div>
-
+          <div className="contact-information">
+            {/* VISIT US — NOW AT THE TOP */}
             <div className="contact-visit">
               <h3>VISIT US</h3>
 
@@ -197,6 +167,39 @@ export default function ContactPage() {
                 Sarani, Kalindi Housing Estate,
                 Kolkata, West Bengal 700048
               </p>
+            </div>
+
+            {/* DIRECT CONTACTS */}
+            <div className="contact-information-group">
+              <h3>DIRECT CONTACTS</h3>
+
+              <div className="contact-method">
+                <span className="contact-method-label">Email:</span>
+
+                <a href="mailto:saankotraditions@gmail.com">
+                  <Mail size={19} strokeWidth={1.4} aria-hidden="true" />
+                  <span>saankotraditions@gmail.com</span>
+                </a>
+              </div>
+
+              <div className="contact-method contact-phone-method">
+                <span className="contact-method-label">Phone:</span>
+
+                <a href="tel:+918583852392">
+                  <Phone size={19} strokeWidth={1.4} aria-hidden="true" />
+                  <span>+91 8583852392</span>
+                </a>
+
+                <a href="tel:+919830881931">
+                  <Phone size={19} strokeWidth={1.4} aria-hidden="true" />
+                  <span>+91 9830881931</span>
+                </a>
+
+                <a href="tel:+918017947159">
+                  <Phone size={19} strokeWidth={1.4} aria-hidden="true" />
+                  <span>+91 8017947159</span>
+                </a>
+              </div>
             </div>
           </div>
         </section>

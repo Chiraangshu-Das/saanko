@@ -1,16 +1,22 @@
-/*CONTACT PAGE*/
+/* =========================================================
+   CONTACT PAGE
+========================================================= */
+
 .contact-page {
   --paper-overlap: clamp(45px, 6vw, 80px);
   --torn-width: var(--paper-overlap);
+
   display: grid;
   grid-row: 2 / 4;
   grid-template-columns: 15% minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
+
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+
   background: #eee2cb;
   color: #211b15;
   font-family: Georgia, "Times New Roman", serif;
@@ -18,7 +24,16 @@
   box-sizing: border-box;
 }
 
-/*LEFT IMAGE*/
+.contact-page *,
+.contact-page *::before,
+.contact-page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   LEFT IMAGE
+========================================================= */
+
 .contact-image {
   position: relative;
   z-index: 2;
@@ -39,48 +54,36 @@
   object-position: right top;
 }
 
+/* =========================================================
+   RIGHT PAPER AREA
+========================================================= */
 
-/*RIGHT PAPER AREA*/
 .contact-content {
   position: relative;
   z-index: 3;
   grid-column: 2;
   grid-row: 1;
   display: grid;
-  grid-template-rows:
-    minmax(0, auto)
-    minmax(0, 0.88fr);
+  grid-template-rows: minmax(0, auto) minmax(0, 0.88fr);
+
   width: calc(100% + var(--paper-overlap));
   height: 100%;
   min-width: 0;
   min-height: 0;
   margin-left: calc(-1 * var(--paper-overlap));
   padding: 0 0 2% 14%;
-  box-sizing: border-box;
-  background: url("/contact-background.png") center / cover no-repeat;
-  /* TORN LEFT EDGE */
+
+  background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.png") center / cover no-repeat;
+
+  /* Torn left edge */
   -webkit-mask-image:
     url("/torn-edge-mask-right.png"),
-    linear-gradient(
-      to right,
-      transparent 0,
-      transparent var(--torn-width),
-      #000 var(--torn-width)
-    );
+    linear-gradient(to right, transparent 0, transparent var(--torn-width), #000 var(--torn-width));
   mask-image:
     url("/torn-edge-mask-right.png"),
-    linear-gradient(
-      to right,
-      transparent 0,
-      transparent var(--torn-width),
-      #000 var(--torn-width)
-    );
-  -webkit-mask-size:
-    var(--torn-width) 100%,
-    100% 100%;
-  mask-size:
-    var(--torn-width) 100%,
-    100% 100%;
+    linear-gradient(to right, transparent 0, transparent var(--torn-width), #000 var(--torn-width));
+  -webkit-mask-size: var(--torn-width) 100%, 100% 100%;
+  mask-size: var(--torn-width) 100%, 100% 100%;
   -webkit-mask-position: left top, left top;
   mask-position: left top, left top;
   -webkit-mask-repeat: no-repeat, no-repeat;
@@ -89,12 +92,16 @@
   mask-composite: add;
 }
 
-/*INTRODUCTION*/
+/* =========================================================
+   INTRODUCTION
+========================================================= */
+
 .contact-intro {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) 30px;
+  grid-template-rows: max-content 42px;
+  row-gap: 10px;
   min-width: 0;
   min-height: 0;
 }
@@ -104,11 +111,13 @@
   z-index: 1;
   grid-column: 1;
   grid-row: 1;
+  align-self: start;
   width: 73%;
+  height: auto;
   min-width: 0;
   min-height: 0;
   padding-top: 3%;
-  box-sizing: border-box;
+  padding-bottom: 0;
 }
 
 .contact-intro h1 {
@@ -123,14 +132,16 @@
 
 .contact-intro p {
   max-width: 100%;
-  margin: 0;
+  margin: 0 0 10px;
   font-size: clamp(13px, 1.5vw, 2vw);
   line-height: 1.3;
   overflow-wrap: break-word;
 }
 
+/* =========================================================
+   TOP-RIGHT ARTWORK
+========================================================= */
 
-/*TOP-RIGHT ARTWORK*/
 .contact-intro-art {
   position: absolute;
   top: 0;
@@ -155,25 +166,30 @@
   object-position: top right;
 }
 
+/* =========================================================
+   DECORATIVE DIVIDER
+========================================================= */
 
-/*DECORATIVE DIVIDER*/
 .contact-divider {
   position: relative;
   grid-column: 1;
   grid-row: 2;
   display: flex;
   align-items: center;
+  align-self: start;
   gap: 0;
-  width: 100%;
+  width: 80%;
+  height: 42px;
   min-width: 0;
-  min-height: 0;
+  min-height: 42px;
   color: #8b7046;
 }
 
 .contact-divider-line {
   position: relative;
   z-index: 1;
-  width: 20%;
+  flex: 1 1 0;
+  width: auto;
   min-width: 0;
   height: 1px;
   background: #a58a5e;
@@ -196,33 +212,28 @@
   height: 28px;
   object-fit: cover;
   object-position: center;
-  margin: 0;
-  margin-bottom: 26px;
+  margin: 0 0 26px;
 }
 
-/* Second image upside down */
 .contact-divider .contact-divider-flipped {
   transform: rotate(180deg);
-  margin: 0;
-  margin-bottom: -26px;
+  margin: 0 0 -26px;
 }
 
-/*LOWER THREE COLUMNS*/
+/* =========================================================
+   LOWER THREE COLUMNS
+========================================================= */
+
 .contact-details {
   display: grid;
-  grid-template-columns:
-    minmax(0, 1fr)
-    minmax(0, 1.15fr)
-    minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: stretch;
   gap: clamp(12px, 2vw, 30px);
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
-  padding-top: 14px;
-  padding-right: 20px;
-  box-sizing: border-box;
+  padding: 14px 20px 0 0;
 }
 
 .contact-column {
@@ -248,20 +259,22 @@
   overflow-wrap: anywhere;
 }
 
+/* =========================================================
+   ALIGNED LOWER CALLOUTS
+========================================================= */
 
-/*ALIGNED LOWER CALLOUTS*/
 .contact-store,
-.contact-orders-bottom,
-.contact-visit {
+.contact-orders-bottom {
   width: 100%;
   min-width: 0;
   height: clamp(95px, 10vw, 14vw);
   margin-top: auto;
-  box-sizing: border-box;
 }
 
+/* =========================================================
+   ENQUIRY COLUMN
+========================================================= */
 
-/*ENQUIRY COLUMN*/
 .contact-enquiry {
   justify-content: flex-start;
 }
@@ -284,8 +297,6 @@
   font-weight: 400;
 }
 
-
-/* Store location text and icon */
 .contact-icon-row {
   display: flex;
   align-items: center;
@@ -306,19 +317,30 @@
   height: 19px;
 }
 
+/* =========================================================
+   STORE LOCATOR LINK
+========================================================= */
 
-/*STORE LOCATOR LINK*/
 .store-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 9px;
   width: fit-content;
   max-width: 100%;
-  margin-top: 5px;
-  color: inherit;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 3px 8px;
+  border: 1px solid rgba(151, 119, 78, 0.24);
+  border-radius: 30px;
+  background: #fff8f0;
+  color: #493321;
   font-size: clamp(14px, 1.2vw, 19px);
+  line-height: 1.25;
   text-decoration: none;
-  transition: color 0.25s ease;
+  cursor: pointer;
+  box-shadow: 0 3px 9px rgba(55, 37, 20, 0.07), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .store-link svg {
@@ -328,11 +350,14 @@
 }
 
 .store-link:hover {
+  background: #fff;
   color: #8a3500;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(55, 37, 20, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.95);
 }
 
 .store-link:hover svg {
-  transform: translateX(6px);
+  transform: translateX(4px);
 }
 
 .store-link:focus-visible {
@@ -340,8 +365,10 @@
   outline-offset: 4px;
 }
 
+/* =========================================================
+   WHATSAPP COLUMN
+========================================================= */
 
-/*WHATSAPP COLUMN*/
 .contact-orders {
   justify-content: flex-start;
   align-items: flex-start;
@@ -352,14 +379,12 @@
   min-width: 0;
 }
 
-/* Shared bottom alignment area */
 .contact-orders-bottom {
   display: flex;
   align-items: flex-start;
 }
 
 .whatsapp-button {
-  margin-top: 10px;
   position: relative;
   isolation: isolate;
   display: flex;
@@ -369,32 +394,18 @@
   width: 100%;
   max-width: 370px;
   min-height: 72px;
-  padding: 10px;
-  padding-left: 20px;
-  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 10px 10px 10px 20px;
   overflow: hidden;
   border: 1px solid rgba(116, 86, 38, 0.5);
   border-radius: 13px;
-  background:
-    linear-gradient(
-      115deg,
-      #a98a4c,
-      #d4b66e 30%,
-      #b18e4e 65%,
-      #98763d
-    );
+  background: linear-gradient(115deg, #a98a4c, #d4b66e 30%, #b18e4e 65%, #98763d);
   color: #17120c;
   text-decoration: none;
-  box-shadow:
-    0 5px 12px rgba(65, 45, 18, 0.25),
-    inset 0 1px 2px rgba(255, 255, 255, 0.5);
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+  box-shadow: 0 5px 12px rgba(65, 45, 18, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-
-/* WhatsApp icon */
 .whatsapp-icon {
   position: relative;
   z-index: 2;
@@ -416,9 +427,6 @@
   overflow: visible;
 }
 
-
-/* WhatsApp button text */
-
 .whatsapp-label {
   position: relative;
   z-index: 2;
@@ -429,8 +437,6 @@
   line-height: 1.15;
 }
 
-
-/* Fine texture */
 .whatsapp-button::after {
   content: "";
   position: absolute;
@@ -441,8 +447,6 @@
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
 }
 
-
-/* Moving shine */
 .whatsapp-button::before {
   content: "";
   position: absolute;
@@ -452,38 +456,19 @@
   width: 38%;
   height: 200%;
   transform: rotate(-22deg);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.185),
-    rgba(255, 255, 255, 0.452),
-    rgba(255, 255, 255, 0.275),
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.185), rgba(255, 255, 255, 0.452), rgba(255, 255, 255, 0.275), transparent);
   animation: whatsapp-shine 3.8s ease-in-out infinite;
   pointer-events: none;
 }
 
 @keyframes whatsapp-shine {
-  0% {
-    left: -65%;
-  }
-
-  65% {
-    left: 130%;
-  }
-
-  100% {
-    left: 130%;
-  }
+  0% { left: -65%; }
+  65%, 100% { left: 130%; }
 }
 
 .whatsapp-button:hover {
   transform: translateY(-3px);
-
-  box-shadow:
-    0 9px 18px rgba(65, 45, 18, 0.3),
-    inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  box-shadow: 0 9px 18px rgba(65, 45, 18, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.6);
 }
 
 .whatsapp-button:focus-visible {
@@ -491,30 +476,64 @@
   outline-offset: 4px;
 }
 
+/* =========================================================
+   DIRECT CONTACTS + VISIT US
+   JSX order: Visit Us first, Direct Contacts second.
+========================================================= */
 
-/*DIRECT CONTACTS COLUMN*/
 .contact-information {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
   align-items: stretch;
+  justify-content: flex-start;
+  gap: 18px;
+  min-width: 0;
+  min-height: 0;
 }
 
 .contact-information-group {
   width: 100%;
   min-width: 0;
+  flex: 0 0 auto;
 }
 
+/* Visit Us must not inherit the old bottom-aligned callout sizing. */
+.contact-information .contact-visit {
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: visible;
+}
 
-/* Email and phone rows */
+.contact-information .contact-visit h3 {
+  margin: 0 0 6px;
+}
+
+.contact-visit p {
+  max-width: 100%;
+  margin: 0;
+  font-size: clamp(11px, 0.9vw, 15px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.contact-information-group > h3 {
+  margin: 0 0 9px;
+}
+
+/* Email row */
 .contact-method {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
+  gap: 7px 9px;
   width: 100%;
   min-width: 0;
-  margin-bottom: 10px;
+  margin: 0 0 11px;
 }
 
 .contact-method-label {
@@ -522,14 +541,54 @@
   font-size: clamp(13px, 1.15vw, 17px);
 }
 
+/* Phone label shares its row with the first number.
+   The remaining numbers align underneath the first number. */
+.contact-information .contact-phone-method {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: 9px;
+  row-gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+
+.contact-phone-method .contact-method-label {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  margin: 0;
+}
+
+.contact-information .contact-phone-method a {
+  grid-column: 2;
+  justify-self: start;
+  margin: 0;
+}
+
+/* =========================================================
+   EMAIL AND PHONE PILLS
+========================================================= */
+
 .contact-method a {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: flex-start;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
   min-width: 0;
-  color: inherit;
+  padding: 5px 11px;
+  border: 1px solid rgba(151, 119, 78, 0.24);
+  border-radius: 30px;
+  background: #fff8f0;
+  color: #493321;
   font-size: clamp(11px, 0.95vw, 15px);
+  line-height: 1.25;
   text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 3px 9px rgba(55, 37, 20, 0.07), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .contact-method a svg {
@@ -542,41 +601,37 @@
 .contact-method a span {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.contact-method a:hover {
-  color: #8a3500;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-
-/* Visit us */
-.contact-visit {
-  flex: 0 1 auto;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  margin-top: auto;
-  overflow: hidden;
-}
-
-.contact-visit h3 {
-  margin-bottom: 1px;
-}
-
-.contact-visit p {
-  max-width: 100%;
-  margin: 0;
-  font-size: clamp(11px, 0.9vw, 1vw);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
   word-break: normal;
 }
 
-/*PORTRAIT / MOBILE LAYOUT*/
+.contact-method a:hover {
+  background: #fff;
+  color: #8a3500;
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(55, 37, 20, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+}
+
+.contact-method a:focus-visible {
+  outline: 2px solid #694a24;
+  outline-offset: 4px;
+}
+
+.contact-phone-method a {
+  padding: 6px 10px;
+  font-size: clamp(12px, 0.9vw, 14px);
+}
+
+.contact-phone-method a svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* =========================================================
+   PORTRAIT / MOBILE LAYOUT
+========================================================= */
+
 @media (orientation: portrait) {
-  /* MAIN PAGE */
   .contact-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -592,7 +647,10 @@
     -ms-overflow-style: none;
   }
 
-  /* LEFT IMAGE */
+  .contact-page::-webkit-scrollbar {
+    display: none;
+  }
+
   .contact-image {
     position: relative;
     grid-column: 1;
@@ -611,7 +669,6 @@
     object-position: center top;
   }
 
-  /* PAPER CONTENT */
   .contact-content {
     position: relative;
     grid-column: 1;
@@ -627,49 +684,25 @@
     margin: 0;
     padding: 28px 22px 18%;
     gap: 30px;
-    box-sizing: border-box;
-    background: url("/contact-background.png") center / cover no-repeat;
-    -webkit-mask-image: url("/torn-edge-mask-bottom.png"),
-      linear-gradient(
-        to bottom,
-        transparent 0,
-        transparent 41px,
-        #000 42px,
-        #000 100%
-      );
+    background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.png") center / cover no-repeat;
+    -webkit-mask-image:
+      url("/torn-edge-mask-bottom.png"),
+      linear-gradient(to bottom, transparent 0, transparent 41px, #000 42px, #000 100%);
     mask-image:
       url("/torn-edge-mask-bottom.png"),
-      linear-gradient(
-        to bottom,
-        transparent 0,
-        transparent 41px,
-        #000 42px,
-        #000 100%
-      );
-    -webkit-mask-size:
-      100% 42px,
-      100% 100%;
-    mask-size:
-      100% 42px,
-      100% 100%;
-    -webkit-mask-position:
-      top left,
-      top left;
-    mask-position:
-      top left,
-      top left;
-    -webkit-mask-repeat:
-      no-repeat,
-      no-repeat;
-    mask-repeat:
-      no-repeat,
-      no-repeat;
+      linear-gradient(to bottom, transparent 0, transparent 41px, #000 42px, #000 100%);
+    -webkit-mask-size: 100% 42px, 100% 100%;
+    mask-size: 100% 42px, 100% 100%;
+    -webkit-mask-position: top left, top left;
+    mask-position: top left, top left;
+    -webkit-mask-repeat: no-repeat, no-repeat;
+    mask-repeat: no-repeat, no-repeat;
     -webkit-mask-composite: source-over;
     mask-composite: add;
     top: -35px;
   }
 
-  /* INTRODUCTION */
+  /* Introduction */
   .contact-intro {
     position: relative;
     display: grid;
@@ -692,7 +725,6 @@
     min-width: 0;
     min-height: 0;
     padding: 0;
-    box-sizing: border-box;
   }
 
   .contact-intro h1 {
@@ -712,9 +744,8 @@
     overflow-wrap: anywhere;
   }
 
-  /* ARTWORK - ABSOLUTE TOP RIGHT */
+  /* Artwork at top right */
   .contact-intro-art {
-    margin-right: -22px;
     position: absolute;
     top: 0;
     right: 0;
@@ -726,6 +757,7 @@
     height: 150px;
     min-width: 0;
     min-height: 0;
+    margin-right: -22px;
     overflow: hidden;
     pointer-events: none;
   }
@@ -738,7 +770,7 @@
     object-position: top right;
   }
 
-  /* DECORATIVE DIVIDER */
+  /* Decorative divider */
   .contact-divider {
     position: relative;
     grid-column: 1;
@@ -770,19 +802,17 @@
     flex: 0 0 auto;
     width: 58px;
     height: 24px;
-    margin: 0;
-    margin-bottom: 23px;
+    margin: 0 0 23px;
     object-fit: cover;
     object-position: center;
   }
 
   .contact-divider .contact-divider-flipped {
     transform: rotate(180deg);
-    margin: 0;
-    margin-bottom: -23px;
+    margin: 0 0 -23px;
   }
 
-  /* LOWER CONTENT */
+  /* Lower content */
   .contact-details {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -823,12 +853,10 @@
     margin: 0;
     font-size: clamp(14px, 3.7vw, 16px);
     line-height: 1.45;
-
     overflow-wrap: anywhere;
   }
 
-  /* ENQUIRY AND STORES */
-
+  /* Enquiry and stores */
   .contact-enquiry {
     justify-content: flex-start;
   }
@@ -853,7 +881,6 @@
   .contact-store h3,
   .contact-information h3 {
     margin: 0 0 10px;
-
     font-size: 16px;
     font-weight: 400;
   }
@@ -861,10 +888,8 @@
   .contact-icon-row {
     display: flex;
     align-items: center;
-
     width: 100%;
     min-width: 0;
-
     gap: 8px;
   }
 
@@ -875,11 +900,11 @@
 
   .store-link {
     margin-top: 9px;
+    padding: 9px 15px;
     font-size: 17px;
   }
 
-  /* WHATSAPP ORDERS */
-
+  /* WhatsApp orders */
   .contact-orders {
     justify-content: flex-start;
   }
@@ -892,23 +917,19 @@
   .contact-orders-bottom {
     display: flex;
     align-items: flex-start;
-
     width: 100%;
     height: auto;
     min-width: 0;
     min-height: 0;
-
     margin: 20px 0 0;
     padding: 0;
   }
 
   .whatsapp-button {
     display: flex;
-
     width: min(100%, 370px);
     max-width: 100%;
     min-height: 68px;
-
     margin: 0;
   }
 
@@ -921,21 +942,17 @@
     font-size: clamp(15px, 4vw, 19px);
   }
 
-  /* DIRECT CONTACTS AND VISIT US */
-
+  /* Visit Us appears above Direct Contacts */
   .contact-information {
     display: flex;
     flex-direction: column;
-
     justify-content: flex-start;
     align-items: stretch;
-
     width: 100%;
     height: auto;
     min-width: 0;
     min-height: 0;
-
-    gap: 24px;
+    gap: 20px;
   }
 
   .contact-information-group {
@@ -943,14 +960,36 @@
     min-width: 0;
   }
 
+  .contact-information .contact-visit {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .contact-visit p {
+    max-width: 100%;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-information-group > h3 {
+    margin: 0 0 10px;
+  }
+
   .contact-method {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-
     width: 100%;
     min-width: 0;
-
     gap: 7px 9px;
     margin: 0 0 12px;
   }
@@ -963,38 +1002,186 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-
     min-width: 0;
+    padding: 8px 11px;
     font-size: 14px;
-
     overflow-wrap: anywhere;
   }
 
-  .contact-visit {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-
+  .contact-information .contact-phone-method {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    column-gap: 9px;
+    row-gap: 9px;
     width: 100%;
-    height: auto;
-    min-width: 0;
-    min-height: 0;
-
     margin: 0;
-    padding: 0;
   }
 
-  .contact-visit p {
-    max-width: 100%;
+  .contact-phone-method .contact-method-label {
+    grid-column: 1;
+    grid-row: 1;
+  }
 
+  .contact-information .contact-phone-method a {
+    grid-column: 2;
+    justify-self: start;
+    padding: 8px 11px;
     font-size: 14px;
-    line-height: 1.5;
-
-    overflow-wrap: anywhere;
   }
 }
 
-/* REDUCED MOTION */
+/* =========================================================
+   LANDSCAPE LAYOUT
+   Only the right paper area scrolls.
+========================================================= */
+
+@media (orientation: landscape) {
+  .contact-page {
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .contact-content {
+    height: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    grid-template-rows: max-content max-content;
+    align-content: start;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(111, 73, 14, 0.45) transparent;
+  }
+
+  .contact-intro {
+    height: auto;
+    grid-template-rows: max-content 42px;
+    row-gap: 10px;
+  }
+
+  .contact-intro-text {
+    height: auto;
+    min-height: 0;
+  }
+
+  .contact-divider {
+    height: 42px;
+    min-height: 42px;
+  }
+
+  .contact-details {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
+    /* Two compact content rows: upper copy and aligned lower actions. */
+    grid-template-rows: max-content max-content;
+    height: auto;
+    min-height: 0;
+    align-content: start;
+    align-items: start;
+    column-gap: clamp(18px, 1.8vw, 28px);
+    row-gap: clamp(22px, 3vh, 34px);
+    padding: 12px 24px 24px 0;
+  }
+
+  /* Each column shares the same two row tracks, so the lower
+     actions begin immediately below the tallest upper content. */
+  .contact-enquiry,
+  .contact-orders,
+  .contact-information {
+    grid-row: 1 / 3;
+    display: grid;
+    grid-template-rows: subgrid;
+    min-height: 0;
+    align-items: start;
+    row-gap: 24px;
+  }
+
+  .contact-enquiry { grid-column: 1; }
+  .contact-orders { grid-column: 2; }
+  .contact-information { grid-column: 3; }
+
+  .contact-enquiry-main,
+  .contact-orders-main,
+  .contact-information .contact-visit {
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .contact-store,
+  .contact-orders-bottom,
+  .contact-information-group {
+    grid-row: 2;
+    align-self: start;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .contact-store,
+  .contact-orders-bottom {
+    width: 100%;
+  }
+
+  .contact-information .contact-information-group {
+    width: 100%;
+  }
+
+  .contact-method {
+    flex-wrap: wrap;
+  }
+
+  /* The Visit Us block occupies the top row; Direct Contacts shares
+     the same lower row as Our Stores and the WhatsApp button. */
+  .contact-information {
+    gap: 0;
+  }
+
+  .contact-information .contact-visit {
+    height: auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .contact-information .contact-phone-method {
+    column-gap: 9px;
+    row-gap: 8px;
+  }
+
+  .contact-phone-method a {
+    padding: 6px 10px;
+    font-size: clamp(12px, 0.9vw, 14px);
+  }
+
+  /* Keep WhatsApp CTA balanced within the middle column. */
+  .contact-orders-bottom {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    margin: 0;
+  }
+
+  .whatsapp-button {
+    width: min(100%, 340px);
+    max-width: 340px;
+    min-height: 66px;
+    margin-top: 0;
+    gap: 10px;
+    padding: 9px 15px;
+  }
+
+  .whatsapp-icon {
+    width: clamp(34px, 3vw, 43px);
+    height: clamp(34px, 3vw, 43px);
+  }
+
+  .whatsapp-label {
+    font-size: clamp(13px, 1.15vw, 17px);
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .whatsapp-button::before {
@@ -1003,11 +1190,13 @@
 
   .whatsapp-button,
   .store-link,
-  .store-link svg {
+  .store-link svg,
+  .contact-method a {
     transition: none;
   }
 
-  .contact-page {
+  .contact-page,
+  .contact-content {
     scroll-behavior: auto;
   }
 }

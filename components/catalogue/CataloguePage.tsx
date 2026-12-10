@@ -196,15 +196,28 @@ export default function CataloguePage({ config }: Props) {
   // category, interpret the query as a product-name search for the whole list.
   // This keeps "Sopi Kurta" from also returning "Denis Kurta".
   const isProductNameSearch = useMemo(() => {
-    const firstTerm = normalizeFacet(parsedSearch.remainingQuery).split(" ").filter(Boolean)[0];
-    if (!firstTerm) return false;
-
-    return categoryAndPrimaryCards.some((card) =>
-      normalizeFacet(card.product.title)
-        .split(" ")
-        .some((word) => word === firstTerm || word.startsWith(firstTerm))
+    const remainingTerms = normalizeFacet(parsedSearch.remainingQuery).split(" ").filter(Boolean);
+    if (!remainingTerms.length) return false;
+    // If a remaining word matches a known colour keyword,
+    // search across all product and variant fields instead.
+    const colorTokens = filterOptions.colors.flatMap((option) => normalizeFacet(`${option.label} ${option.id}`).split(" ").filter(Boolean));
+    const containsColorKeyword = remainingTerms.some((term) =>
+      colorTokens.some(
+        (candidate) =>
+          candidate === term ||
+          candidate.startsWith(term) ||
+          term.startsWith(candidate)
+      )
     );
-  }, [categoryAndPrimaryCards, parsedSearch.remainingQuery]);
+
+    if (containsColorKeyword) return false;
+    const firstTerm = remainingTerms[0];
+    return categoryAndPrimaryCards.some((card) => normalizeFacet(card.product.title).split(" ").some((word) => word === firstTerm || word.startsWith(firstTerm)));
+  }, [
+    categoryAndPrimaryCards,
+    parsedSearch.remainingQuery,
+    filterOptions.colors,
+  ]);
 
   const searchMatches = useMemo(
     () => categoryAndPrimaryCards
@@ -222,27 +235,19 @@ export default function CataloguePage({ config }: Props) {
     return categoryAndPrimaryCards
       .filter((card) => matchesSecondaryFilters(card, parsedSearch.filters, filterOptions))
       .filter((card) => matchesSearchSubcategories(card, parsedSearch.subcategories))
-      .filter((card) => matchesSearch(card, parsedSearch.remainingQuery, isProductNameSearch))
-      .sort((a, b) =>
-        getSearchRelevance(b, parsedSearch.remainingQuery) -
-        getSearchRelevance(a, parsedSearch.remainingQuery)
-      )
+      .filter((card) => matchesSearch(card,parsedSearch.remainingQuery,isProductNameSearch))
+      .sort((a, b) => getSearchRelevance(b, search) - getSearchRelevance(a, search))
       .slice(0, 5);
-  }, [search, categoryAndPrimaryCards, parsedSearch, filterOptions, isProductNameSearch]);
+  }, [search,categoryAndPrimaryCards,parsedSearch,filterOptions,isProductNameSearch,]);
 
   const visibleCards = useMemo(() => {
     const result = [...searchMatches];
-    if (sort === "price-asc") result.sort((a, b) => getCardStartingPrice(a) - getCardStartingPrice(b));
-    if (sort === "price-desc") result.sort((a, b) => getCardStartingPrice(b) - getCardStartingPrice(a));
-    if (sort === "discount-desc") result.sort((a, b) => getCardDiscountPercent(b) - getCardDiscountPercent(a));
-    if (sort === "relevance" && parsedSearch.remainingQuery.trim()) {
-      result.sort((a, b) =>
-        getSearchRelevance(b, parsedSearch.remainingQuery) -
-        getSearchRelevance(a, parsedSearch.remainingQuery)
-      );
-    }
+    if (sort === "price-asc") { result.sort((a, b) => getCardStartingPrice(a) - getCardStartingPrice(b)); }
+    if (sort === "price-desc") { result.sort((a, b) => getCardStartingPrice(b) - getCardStartingPrice(a)); }
+    if (sort === "discount-desc") { result.sort((a, b) => getCardDiscountPercent(b) - getCardDiscountPercent(a)); }
+    if (sort === "relevance" && search.trim()) { result.sort((a, b) => getSearchRelevance(b, search) - getSearchRelevance(a, search)); }
     return result;
-  }, [searchMatches, sort, parsedSearch.remainingQuery]);
+  }, [searchMatches, sort, search]);
 
   const isPrimaryFilterActive = primaryLabel !== "All";
   const hasSearchFacetConstraints =

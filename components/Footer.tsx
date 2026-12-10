@@ -15,7 +15,7 @@ const socialLinks = [
   },
   {
     name: "WhatsApp",
-    href: "https://wa.me/919830881931?text=Hi%20Saanko,%20I%20would%20like%20to%20place%20an%20order%20or%20know%20more%20about%20your%20collection.",
+    href: "https://wa.me/918583852392?text=Hi%20Saanko,%20I%20would%20like%20to%20place%20an%20order%20or%20know%20more%20about%20your%20collection.",
     src: "/whatsapp.svg",
   },
   {

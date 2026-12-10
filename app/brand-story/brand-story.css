@@ -30,7 +30,7 @@
   overscroll-behavior-y: contain;
 
   border-top: 1px solid #aa6e3a;
-  background: url("/contact-background.png") center / cover fixed;
+  background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.png") center / cover fixed;
   color: var(--story-ink);
   font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
 
@@ -871,5 +871,317 @@
 @media (prefers-reduced-motion: reduce) {
   .founder-photo-window img {
     transition: none;
+  }
+}
+
+/* =========================================================
+   BRAND STORY — REFINED SPACING
+========================================================= */
+
+/* Remove unnecessary full-screen section heights */
+
+.story-overview,
+.founder-section,
+.story-closing {
+  min-height: 0;
+}
+
+/* ---------- OPENING + INTRODUCTION ---------- */
+
+.story-overview {
+  padding: clamp(34px, 5vh, 62px) clamp(28px, 5vw, 78px);
+}
+
+.story-opening,
+.story-introduction {
+  padding: 24px clamp(20px, 3vw, 48px);
+}
+
+.story-eyebrow {
+  margin-bottom: 11px;
+}
+
+.opening-brand {
+  margin-top: 17px;
+}
+
+.opening-floral-ornament {
+  margin-top: 17px;
+}
+
+.introduction-content h2 {
+  margin-bottom: 13px;
+}
+
+.introduction-divider {
+  margin-bottom: 15px;
+}
+
+.introduction-copy {
+  padding-top: 15px;
+}
+
+.introduction-copy p {
+  margin-bottom: 12px;
+  line-height: 1.75;
+}
+
+/* ---------- FOUNDER SECTIONS ---------- */
+
+.founder-section {
+  padding: clamp(40px, 6vh, 70px) clamp(28px, 7vw, 105px);
+}
+
+.founder-heading {
+  margin-bottom: clamp(24px, 3.5vh, 42px);
+}
+
+.founder-heading .story-eyebrow {
+  margin-bottom: 10px;
+}
+
+.founder-heading-ornament {
+  margin-top: 12px;
+}
+
+.founder-content {
+  gap: clamp(28px, 4.5vw, 70px);
+}
+
+.founder-biography {
+  padding: 5px 0;
+}
+
+.founder-intro-mark {
+  margin-bottom: 13px;
+}
+
+.founder-biography p {
+  margin-bottom: 15px;
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.78;
+}
+
+.founder-visual {
+  padding: 9px;
+}
+
+.founder-photo-frame {
+  width: min(100%, 350px);
+  aspect-ratio: 0.88;
+}
+
+/* ---------- CLOSING SECTION ---------- */
+
+.story-closing {
+  gap: clamp(28px, 4vw, 60px);
+  padding: clamp(42px, 6vh, 75px) clamp(28px, 7vw, 105px);
+}
+
+.closing-photo-frame {
+  width: min(100%, 400px);
+}
+
+.closing-message {
+  padding-bottom: 35px;
+}
+
+.closing-heading {
+  margin-bottom: 18px;
+}
+
+.closing-divider {
+  margin-top: 14px;
+}
+
+.closing-copy-panel {
+  padding-top: 17px;
+}
+
+.closing-bird-ornament {
+  bottom: 0;
+}
+
+/* =========================================================
+   TABLET SPACING
+========================================================= */
+
+@media (max-width: 900px) and (min-width: 651px) {
+  .story-overview {
+    padding: 36px 3%;
+  }
+
+  .story-opening,
+  .story-introduction {
+    padding: 20px 17px;
+  }
+
+  .founder-section {
+    padding: 42px 5%;
+  }
+
+  .founder-content {
+    gap: 23px;
+  }
+
+  .founder-photo-frame {
+    width: min(100%, 285px);
+  }
+
+  .story-closing {
+    gap: 24px;
+    padding: 44px 5%;
+  }
+
+  .closing-photo-frame {
+    width: min(100%, 300px);
+  }
+}
+
+/* =========================================================
+   MOBILE SPACING
+========================================================= */
+
+@media (max-width: 650px) {
+  .story-overview {
+    padding: 18px 7% 30px;
+  }
+
+  .story-opening {
+    min-height: 0;
+    padding: 35px 8px 28px;
+  }
+
+  .opening-brand {
+    margin-top: 16px;
+  }
+
+  .opening-floral-ornament {
+    margin-top: 15px;
+  }
+
+  .story-introduction {
+    padding: 36px 5px 8px;
+  }
+
+  .introduction-content h2 {
+    margin-bottom: 12px;
+  }
+
+  .introduction-divider {
+    margin-bottom: 13px;
+  }
+
+  .introduction-copy {
+    padding-top: 14px;
+  }
+
+  .introduction-copy p {
+    margin-bottom: 12px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  /* Founder sections */
+
+  .founder-section {
+    min-height: 0;
+    padding: 43px 8% 50px;
+  }
+
+  .founder-heading {
+    margin-bottom: 23px;
+  }
+
+  .founder-content {
+    gap: 21px;
+  }
+
+  .founder-visual {
+    padding: 7px;
+  }
+
+  .founder-photo-frame {
+    width: min(80%, 300px);
+    aspect-ratio: 0.88;
+  }
+
+  .founder-biography {
+    padding: 0;
+  }
+
+  .founder-intro-mark {
+    margin-bottom: 11px;
+  }
+
+  .founder-biography p {
+    margin-bottom: 14px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  /* Closing */
+
+  .story-closing {
+    min-height: 0;
+    gap: 25px;
+    padding: 43px 8% 52px;
+  }
+
+  .closing-photo-frame {
+    width: min(82%, 320px);
+  }
+
+  .closing-message {
+    padding-bottom: 43px;
+  }
+
+  .closing-heading {
+    margin-bottom: 17px;
+  }
+
+  .closing-copy-panel {
+    padding-top: 15px;
+  }
+
+  .closing-copy-panel p {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .closing-bird-ornament {
+    width: 85px;
+  }
+}
+
+/* ---------- SMALL MOBILE ---------- */
+
+@media (max-width: 380px) {
+  .story-overview {
+    padding: 15px 6% 25px;
+  }
+
+  .story-opening {
+    padding-top: 30px;
+    padding-bottom: 23px;
+  }
+
+  .story-introduction {
+    padding-top: 30px;
+  }
+
+  .founder-section {
+    padding-top: 36px;
+    padding-bottom: 42px;
+  }
+
+  .founder-content {
+    gap: 17px;
+  }
+
+  .story-closing {
+    gap: 21px;
+    padding-top: 36px;
+    padding-bottom: 43px;
   }
 }

@@ -30,7 +30,7 @@
   scrollbar-color: #b99a78 transparent;
   padding: 10px clamp(12px, 2.2vw, 30px) 13px;
   border-top: 1px solid #aa6e3a;
-  background: url("/contact-background.png") center / cover no-repeat;
+  background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.png") center / cover no-repeat;
   color: var(--pdp-ink);
   font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
 }
@@ -284,10 +284,6 @@
   touch-action: manipulation;
 }
 
-.saanko-gallery-zoom-surface.is-zoomed {
-  cursor: zoom-out;
-}
-
 .saanko-gallery-main-image {
   display: block;
   width: 100%;
@@ -307,10 +303,6 @@
   will-change: transform;
   transform: scale(1);
   transform-origin: 50% 50%;
-}
-
-.saanko-gallery-main-image.is-zoomed {
-  transform: scale(2.15);
 }
 
 .saanko-gallery-zoom-surface:focus-visible {
@@ -819,7 +811,7 @@
 
 .saanko-size-option.is-selected {
   border-color: #6f3a15;
-  background: #b1510de2;
+  background: #9c5725e2;
   color: #ffffff;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
 }
@@ -1277,7 +1269,7 @@
 
 /* ---------- TABLET ---------- */
 
-@media (max-width: 1000px) and (min-width: 701px) {
+@media (max-width: 1000px) and (min-width: 701px) and (orientation: landscape) {
   .saanko-product-page {
     padding-right: 13px;
     padding-left: 13px;
@@ -1313,7 +1305,7 @@
 
 /* ---------- MOBILE ---------- */
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (orientation: portrait) {
   .saanko-product-page {
     display: block;
     height: auto;
@@ -1425,10 +1417,6 @@
   
   .saanko-gallery-zoom-surface {
     touch-action: pan-y;
-  }
-
-  .saanko-gallery-main-image.is-zoomed {
-    transform: scale(1.8);
   }
 
   .saanko-gallery-thumbnails {
@@ -1730,4 +1718,182 @@
 .saanko-gallery-dot:focus-visible {
   outline: 2px solid #607b58;
   outline-offset: 3px;
+}
+
+/* ---------- FULL-SCREEN PRODUCT IMAGE LIGHTBOX ---------- */
+
+.saanko-image-lightbox-backdrop {
+  position: fixed;
+  z-index: 20000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: rgba(19, 14, 11, 0.82);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: saanko-lightbox-backdrop-in 180ms ease both;
+}
+
+.saanko-image-lightbox-dialog {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+}
+
+.saanko-image-lightbox-image-button {
+  display: grid;
+  max-width: 100%;
+  max-height: 100%;
+  place-items: center;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.saanko-image-lightbox-image-button.is-zoomed {
+  cursor: zoom-out;
+}
+
+.saanko-image-lightbox-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - 44px);
+  max-height: calc(100dvh - 96px);
+  object-fit: contain;
+  padding: 0;
+  border-radius: 3px;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 260ms cubic-bezier(.2, .7, .25, 1);
+  will-change: transform;
+}
+
+.saanko-image-lightbox-image.is-zoomed {
+  transform: scale(1.7);
+}
+
+.saanko-image-lightbox-close,
+.saanko-image-lightbox-arrow {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 244, 224, 0.48);
+  background: rgba(255, 250, 241, 0.92);
+  color: #513a27;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.saanko-image-lightbox-close {
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+
+.saanko-image-lightbox-arrow {
+  top: 50%;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  opacity: 0.88;
+  transform: translateY(-50%);
+  transition: opacity 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.saanko-image-lightbox-arrow:hover {
+  background: #fff;
+  opacity: 1;
+}
+
+.saanko-image-lightbox-arrow.is-previous { left: 8px; }
+.saanko-image-lightbox-arrow.is-next { right: 8px; }
+
+.saanko-image-lightbox-counter {
+  position: absolute;
+  right: 50%;
+  bottom: max(7px, env(safe-area-inset-bottom));
+  padding: 6px 11px;
+  border: 1px solid rgba(255, 244, 224, 0.28);
+  border-radius: 20px;
+  background: rgba(20, 15, 11, 0.58);
+  color: #fffaf1;
+  font: 11px/1 Arial, sans-serif;
+  letter-spacing: 0.06em;
+  transform: translateX(50%);
+  pointer-events: none;
+}
+
+@keyframes saanko-lightbox-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 700px), (orientation: portrait) {
+  .saanko-image-lightbox-backdrop {
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  .saanko-image-lightbox-image {
+    max-width: calc(100vw - 28px);
+    max-height: calc(100dvh - 82px);
+  }
+
+  .saanko-image-lightbox-close {
+    width: 36px;
+    height: 36px;
+  }
+
+  .saanko-image-lightbox-arrow {
+    width: 34px;
+    height: 34px;
+  }
+
+  .saanko-image-lightbox-arrow.is-previous { left: 1px; }
+  .saanko-image-lightbox-arrow.is-next { right: 1px; }
+
+  .saanko-image-lightbox-counter {
+    font-size: 10px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .saanko-image-lightbox-image {
+    max-width: calc(100vw - 100px);
+    max-height: calc(100dvh - 44px);
+  }
+
+  .saanko-image-lightbox-close {
+    width: 32px;
+    height: 32px;
+  }
+
+  .saanko-image-lightbox-arrow {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saanko-image-lightbox-backdrop,
+  .saanko-image-lightbox-image {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
 }

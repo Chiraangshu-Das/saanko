@@ -433,7 +433,8 @@ type SearchPhraseCandidate = {
  */
 function matchSearchPhrases(
   tokens: string[],
-  candidates: SearchPhraseCandidate[]
+  candidates: SearchPhraseCandidate[],
+  blockedIndexes: Set<number> = new Set()
 ): { values: string[]; matchedIndexes: Set<number> } {
   const normalizedCandidates = candidates
     .map((candidate) => ({
@@ -444,29 +445,79 @@ function matchSearchPhrases(
     .sort((a, b) => b.tokens.length - a.tokens.length);
 
   const matchedValues = new Set<string>();
-  const occupiedIndexes = new Set<number>();
+  const occupiedIndexes = new Set(blockedIndexes);
 
   for (const candidate of normalizedCandidates) {
     const width = candidate.tokens.length;
-    for (let start = 0; start <= tokens.length - width; start += 1) {
-      let matches = true;
-      for (let offset = 0; offset < width; offset += 1) {
-        if (tokens[start + offset] !== candidate.tokens[offset]) {
-          matches = false;
-          break;
-        }
-      }
-      if (!matches) continue;
 
-      const indexes = Array.from({ length: width }, (_, offset) => start + offset);
-      if (indexes.some((index) => occupiedIndexes.has(index))) continue;
+    for (let start = 0; start <= tokens.length - width; start += 1) {
+      const indexes = Array.from(
+        { length: width },
+        (_, offset) => start + offset
+      );
+
+      if (indexes.some((index) => occupiedIndexes.has(index))) {
+        continue;
+      }
+
+      const matches = candidate.tokens.every(
+        (candidateToken, offset) =>
+          tokens[start + offset] === candidateToken
+      );
+
+      if (!matches) continue;
 
       candidate.values.forEach((value) => matchedValues.add(value));
       indexes.forEach((index) => occupiedIndexes.add(index));
     }
   }
 
-  return { values: [...matchedValues], matchedIndexes: occupiedIndexes };
+  return {
+    values: [...matchedValues],
+    matchedIndexes: occupiedIndexes,
+  };
+}
+
+function matchColorSearchPhrases(
+  tokens: string[],
+  candidates: SearchPhraseCandidate[],
+  blockedIndexes: Set<number>
+): { values: string[]; matchedIndexes: Set<number> } {
+  const exactResult = matchSearchPhrases(
+    tokens,
+    candidates,
+    blockedIndexes
+  );
+
+  const matchedValues = new Set(exactResult.values);
+  const occupiedIndexes = new Set(exactResult.matchedIndexes);
+
+  const normalizedCandidates = candidates
+    .map((candidate) => ({
+      values: candidate.values,
+      tokens: normalizeFacet(candidate.phrase).split(" ").filter(Boolean),
+    }))
+    .filter((candidate) => candidate.tokens.length > 0);
+
+  tokens.forEach((token, index) => {
+    if (occupiedIndexes.has(index)) return;
+
+    for (const candidate of normalizedCandidates) {
+      const matchesColourWord = candidate.tokens.some(
+        (candidateToken) => tokenMatchesSearch(token, candidateToken)
+      );
+
+      if (!matchesColourWord) continue;
+
+      candidate.values.forEach((value) => matchedValues.add(value));
+      occupiedIndexes.add(index);
+    }
+  });
+
+  return {
+    values: [...matchedValues],
+    matchedIndexes: occupiedIndexes,
+  };
 }
 
 /**
@@ -480,6 +531,7 @@ export function parseCatalogueSearch(
   config: CataloguePageConfig
 ): ParsedCatalogueSearch {
   const tokens = normalizeFacet(query).split(" ").filter(Boolean);
+
   const filters: ActiveCatalogueFilters = {
     tags: [],
     colors: [],
@@ -487,41 +539,102 @@ export function parseCatalogueSearch(
     discounts: [],
     sizes: [],
   };
+
   const globallyMatchedIndexes = new Set<number>();
 
-  const filterKeys = ["tags", "colors", "prices", "discounts", "sizes"] as const;
+  // Colours are parsed first so a word such as "black" is recognised
+  // as a colour before other facets attempt to consume it.
+  const filterKeys = [
+    "colors",
+    "tags",
+    "prices",
+    "discounts",
+    "sizes",
+  ] as const;
+
   for (const key of filterKeys) {
     const sectionOptions = options[key] as LabelOption[];
-    const candidates: SearchPhraseCandidate[] = sectionOptions.flatMap((option) => [
-      { phrase: option.label, values: [option.id] },
-      { phrase: option.id, values: [option.id] },
-    ]);
-    const result = matchSearchPhrases(tokens, candidates);
+
+    const candidates: SearchPhraseCandidate[] = sectionOptions.flatMap(
+      (option) => [
+        { phrase: option.label, values: [option.id] },
+        { phrase: option.id, values: [option.id] },
+      ]
+    );
+
+    const result =
+      key === "colors"
+        ? matchColorSearchPhrases(
+            tokens,
+            candidates,
+            globallyMatchedIndexes
+          )
+        : matchSearchPhrases(
+            tokens,
+            candidates,
+            globallyMatchedIndexes
+          );
+
     filters[key] = result.values;
-    result.matchedIndexes.forEach((index) => globallyMatchedIndexes.add(index));
+
+    result.matchedIndexes.forEach((index) => {
+      globallyMatchedIndexes.add(index);
+    });
   }
 
-  const subcategoryCandidates: SearchPhraseCandidate[] = config.primaryFilters
-    .filter((filter) => filter.subcategoryValues.length > 0)
-    .flatMap((filter) => [
-      {
-        phrase: filter.label,
-        values: filter.subcategoryValues,
-      },
-      ...filter.subcategoryValues.map((value) => ({
-        phrase: value,
-        values: [value],
-      })),
-    ]);
-  const subcategoryResult = matchSearchPhrases(tokens, subcategoryCandidates);
-  subcategoryResult.matchedIndexes.forEach((index) => globallyMatchedIndexes.add(index));
+  const subcategoryCandidates: SearchPhraseCandidate[] =
+    config.primaryFilters
+      .filter((filter) => filter.subcategoryValues.length > 0)
+      .flatMap((filter) => [
+        {
+          phrase: filter.label,
+          values: filter.subcategoryValues,
+        },
+        ...filter.subcategoryValues.map((value) => ({
+          phrase: value,
+          values: [value],
+        })),
+      ]);
+
+  const subcategoryResult = matchSearchPhrases(
+    tokens,
+    subcategoryCandidates,
+    globallyMatchedIndexes
+  );
+
+  subcategoryResult.matchedIndexes.forEach((index) => {
+    globallyMatchedIndexes.add(index);
+  });
 
   const ignoredWords = new Set([
-    "and", "or", "with", "for", "in", "of", "the", "a", "an", "by", "on", "to", "from",
-    "tag", "tags", "color", "colour", "size", "category", "subcategory",
+    "and",
+    "or",
+    "with",
+    "for",
+    "in",
+    "of",
+    "the",
+    "a",
+    "an",
+    "by",
+    "on",
+    "to",
+    "from",
+    "tag",
+    "tags",
+    "color",
+    "colour",
+    "size",
+    "category",
+    "subcategory",
   ]);
+
   const remainingQuery = tokens
-    .filter((token, index) => !globallyMatchedIndexes.has(index) && !ignoredWords.has(token))
+    .filter(
+      (token, index) =>
+        !globallyMatchedIndexes.has(index) &&
+        !ignoredWords.has(token)
+    )
     .join(" ");
 
   return {
