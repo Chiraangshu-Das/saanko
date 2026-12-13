@@ -1,4 +1,8 @@
 import handler from "vinext/server/fetch-handler";
+import {
+  handleAdminRequest,
+  type AdminEnv,
+} from "./lib/admin-api";
 
 export { CatalogueDO } from "./lib/catalogue-do";
 export { CatalogueGatewayDO } from "./lib/catalogue-gateway-do";
@@ -94,7 +98,6 @@ async function routeCatalogueConnection(
       poolSize = MAX_GATEWAY_COUNT;
 
       // Retry this same gateway with the expanded-pool flag.
-      // It may continue accepting connections until the hard limit.
       response = await connectToGateway(
         request,
         env,
@@ -137,7 +140,16 @@ export default {
     ctx: ExecutionContext
   ): Promise<Response> {
     const url = new URL(request.url);
-    
+
+    // Authenticated admin API.
+    if (url.pathname.startsWith("/api/admin")) {
+      return handleAdminRequest(
+        request,
+        env as unknown as AdminEnv
+      );
+    }
+
+    // Existing public catalogue WebSocket architecture.
     if (url.pathname === "/api/catalogue/live") {
       if (request.method !== "GET") {
         return new Response("Method not allowed.", {
@@ -145,7 +157,9 @@ export default {
         });
       }
 
-      if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
+      if (
+        request.headers.get("Upgrade")?.toLowerCase() !== "websocket"
+      ) {
         return new Response("WebSocket upgrade required.", {
           status: 426,
         });
@@ -159,7 +173,11 @@ export default {
         });
       }
 
-      return routeCatalogueConnection(request, env, clientId);
+      return routeCatalogueConnection(
+        request,
+        env,
+        clientId
+      );
     }
 
     return handler.fetch(request, env, ctx);

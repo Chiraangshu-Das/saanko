@@ -947,7 +947,7 @@
 
 .saanko-primary-button:disabled,
 .saanko-whatsapp-button:disabled {
-  opacity: .48;
+  opacity: 1;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;

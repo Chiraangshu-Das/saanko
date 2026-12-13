@@ -237,7 +237,7 @@ export default function CatalogueFilters({
               </div>
 
               <footer className="catalogue-sheet-footer">
-                <button type="button" className="catalogue-sheet-clear" onClick={() => setDraftFilters(EMPTY_FILTERS)}>Clear all</button>
+                <button type="button" className="catalogue-sheet-clear" onClick={() => { setDraftFilters(EMPTY_FILTERS); onFiltersChange(EMPTY_FILTERS); closeSheet(); }}>Clear all</button>
                 <button type="button" className="catalogue-sheet-apply" onClick={() => { onFiltersChange(draftFilters); closeSheet(); }}>Apply filters</button>
               </footer>
             </section>
@@ -270,7 +270,7 @@ export default function CatalogueFilters({
                 ))}
               </div>
               <footer className="catalogue-sheet-footer catalogue-sort-footer">
-                <button type="button" className="catalogue-sheet-clear" onClick={() => setDraftSort("relevance")}>Reset</button>
+                <button type="button" className="catalogue-sheet-clear" onClick={() => { setDraftSort("relevance"); onSortChange("relevance"); closeSheet(); }}>Reset</button>
                 <button type="button" className="catalogue-sheet-apply" onClick={() => { onSortChange(draftSort); closeSheet(); }}>Apply</button>
               </footer>
             </section>
