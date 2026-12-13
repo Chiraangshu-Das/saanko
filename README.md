@@ -1,5 +1,5 @@
 # vinext app
-
+<!-- GitHub automatic deployment test -->
 This project was created with create-vinext-app.
 
 ## Scripts
