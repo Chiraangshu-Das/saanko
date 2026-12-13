@@ -8,6 +8,7 @@ next-env.d.ts
 
 # wrangler files
 .wrangler
+.secrets
 .dev.vars*
 !.dev.vars.example
 !.env.example
