@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -17,8 +16,6 @@ export type MaincardProps = {
   href: string;
   src: string;
   tags: MaincardTag[];
-  svg: string;
-  svgpos?: string;
   subcategoryImages?: Record<string, string[]>;
   catalogueImages?: string[];
 };

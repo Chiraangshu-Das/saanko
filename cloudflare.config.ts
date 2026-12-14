@@ -11,6 +11,10 @@ export default defineConfig({
     entrypoint: "./worker.ts",
     compatibilityDate: "2026-10-13",
     compatibilityFlags: ["nodejs_compat"],
+    observability: {
+      enabled: true,
+      headSamplingRate: 1,
+    },
     assets: {
       notFoundHandling: "none",
     },

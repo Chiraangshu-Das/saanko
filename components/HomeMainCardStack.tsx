@@ -37,8 +37,6 @@ const MAIN_CARD_DEFINITIONS: MaincardDefinition[] = [
         { label: "Shirts", href: "/men/shirts" },
         { label: "Kurtas", href: "/men/kurtas" },
       ],
-      svg: "/men_svg.png",
-      svgpos: "right",
     },
   },
 
@@ -59,8 +57,6 @@ const MAIN_CARD_DEFINITIONS: MaincardDefinition[] = [
           href: "/women/sarees",
         },
       ],
-      svg: "/women_svg.png",
-      svgpos: "0px",
     },
   },
 
@@ -75,8 +71,6 @@ const MAIN_CARD_DEFINITIONS: MaincardDefinition[] = [
         { label: "Boys", href: "/kids/boys" },
         { label: "Girls", href: "/kids/girls" },
       ],
-      svg: "/kids_svg.png",
-      svgpos: "right",
     },
   },
 
@@ -97,8 +91,6 @@ const MAIN_CARD_DEFINITIONS: MaincardDefinition[] = [
           href: "/family-edit/family-sets",
         },
       ],
-      svg: "/family_svg.png",
-      svgpos: "right",
     },
   },
 ];
