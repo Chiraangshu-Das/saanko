@@ -109,8 +109,16 @@ export default function CataloguePage({ config }: Props) {
     const restoreScroll = () => {
       if (cancelled) return;
 
-      const scroller =
+      const cataloguePage =
         document.querySelector<HTMLElement>(".catalogue-page");
+
+      const siteContent =
+        document.querySelector<HTMLElement>(".site-content");
+
+      const scroller =
+        siteContent && getComputedStyle(siteContent).overflowY === "auto"
+          ? siteContent
+          : cataloguePage;
 
       if (!scroller) {
         if (attempts++ < 60) {
@@ -297,8 +305,7 @@ export default function CataloguePage({ config }: Props) {
 
   if (loading) {
     return (
-      <main className="catalogue-page" style={{ visibility: isRestoringScroll ? "hidden" : "visible",}}
->
+      <main className="catalogue-page">
         <CataloguePageHeader config={config} primaryLabel={primaryLabel} onPrimaryChange={handlePrimaryChange} />
         <div className="catalogue-search-row"><CatalogueSearch config={config} value={search} onChange={setSearch} suggestions={[]} onChooseSuggestion={() => undefined} /></div>
         <div className="catalogue-filter-row"><CatalogueFilters filters={filters} onFiltersChange={setFilters} options={filterOptions} sort={sort} onSortChange={setSort} /></div>

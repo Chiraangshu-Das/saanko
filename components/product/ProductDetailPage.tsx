@@ -22,6 +22,7 @@ import {
 import ProductViewTransition from "@/components/catalogue/ProductViewTransition";
 import { useCatalogue } from "@/components/useCatalogue";
 import { useCart } from "@/components/CartProvider";
+import Footer from "@/components/Footer";
 import {
   AVAILABLE_SIZES,
   type CatalogueProduct,
@@ -221,6 +222,7 @@ function ProductGallery({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isLightboxZoomed, setIsLightboxZoomed] = useState(false);
+  const [lightboxZoomOrigin, setLightboxZoomOrigin] = useState({x: 50, y: 50,});
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
@@ -283,12 +285,26 @@ function ProductGallery({
   function showImage(nextIndex: number) {
     if (!safeImages.length) return;
     setActiveIndex((nextIndex + safeImages.length) % safeImages.length);
-    setIsLightboxZoomed(false);
+    resetLightboxZoom();
   }
 
   function closeLightbox() {
     setIsLightboxOpen(false);
+    resetLightboxZoom();
+  }
+
+  function resetLightboxZoom() {
     setIsLightboxZoomed(false);
+    setLightboxZoomOrigin({ x: 50, y: 50 });
+  }
+
+  function updateLightboxZoomOrigin(event: React.PointerEvent<HTMLButtonElement>) {
+    if (!isLightboxZoomed) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+    setLightboxZoomOrigin({ x, y });
   }
 
   function moveImage(direction: number) {
@@ -472,15 +488,24 @@ function ProductGallery({
             <button
               type="button"
               className={`saanko-image-lightbox-image-button${isLightboxZoomed ? " is-zoomed" : ""}`}
-              onClick={() => setIsLightboxZoomed((current) => !current)}
-              aria-label={isLightboxZoomed ? "Fit product image to screen" : "Zoom in on product image"}
-              title={isLightboxZoomed ? "Click to fit image to screen" : "Click to zoom in"}
+              onClick={(event) => {if (isLightboxZoomed) {resetLightboxZoom(); return;}
+                const rect = event.currentTarget.getBoundingClientRect();
+                const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+                const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+                setLightboxZoomOrigin({ x, y });
+                setIsLightboxZoomed(true);
+              }}
+              onPointerMove={updateLightboxZoomOrigin}
+              onPointerDown={(event) => {if (isLightboxZoomed) {event.currentTarget.setPointerCapture(event.pointerId);}}}
+              aria-label={isLightboxZoomed ? "Reset product image zoom" : "Zoom into selected area of product image"}
+              title={isLightboxZoomed ? "Click or tap to reset zoom" : "Click or tap an area to zoom"}
             >
               <img
                 className={`saanko-image-lightbox-image${isLightboxZoomed ? " is-zoomed" : ""}`}
                 src={safeImages[activeIndex]}
                 alt={`${alt} — enlarged image ${activeIndex + 1} of ${safeImages.length}`}
                 draggable={false}
+                style={{transformOrigin: `${lightboxZoomOrigin.x}% ${lightboxZoomOrigin.y}%`,}}
               />
             </button>
 
@@ -766,7 +791,7 @@ function ProductDetailContent({ slug }: Props) {
   const badges = variant?.badges ?? [];
   const transitionName = `saanko-product-${product.publicSlug}-${variant?.publicVariantId ?? "none"}`;
 
-  return (
+  return (<>
     <main ref={pageRef} className="saanko-product-page">
       <div className="saanko-product-page-inner">
         <div ref={topbarRef} className="saanko-product-topbar">
@@ -995,7 +1020,7 @@ function ProductDetailContent({ slug }: Props) {
 
       {shareMessage && <div className="saanko-product-toast" role="status">{shareMessage}</div>}
       {showSizeChart && sizeChart && <SizeChartDialog chart={sizeChart} onClose={closeSizeChart} />}
-    </main>
+    </main><Footer /></>
   );
 }
 

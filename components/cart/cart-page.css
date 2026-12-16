@@ -351,11 +351,11 @@
 }
 
 .cart-products-scroll {
-  flex: 1;
+  flex: 0 0 auto;
   min-height: 0;
-  overflow-y: auto;
+  overflow-y: visible;
   overflow-x: hidden;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
 }
 
 .cart-product-grid {

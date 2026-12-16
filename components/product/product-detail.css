@@ -24,13 +24,13 @@
   min-width: 0;
   flex-direction: column;
   overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
+  overflow-y: visible;
+  overscroll-behavior-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #b99a78 transparent;
   padding: 10px clamp(12px, 2.2vw, 30px) 13px;
   border-top: 1px solid #aa6e3a;
-  background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.png") center / cover no-repeat;
+  background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.webp") center / cover no-repeat;
   color: var(--pdp-ink);
   font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
 }
@@ -1751,16 +1751,22 @@
   max-width: 100%;
   max-height: 100%;
   place-items: center;
-  overflow: visible;
+  overflow: hidden;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: zoom-in;
+  touch-action: none;
   -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
 .saanko-image-lightbox-image-button.is-zoomed {
-  cursor: zoom-out;
+  cursor: grab;
+}
+
+.saanko-image-lightbox-image-button.is-zoomed:active {
+  cursor: grabbing;
 }
 
 .saanko-image-lightbox-image {
@@ -1775,13 +1781,13 @@
   user-select: none;
   -webkit-user-drag: none;
   transform: scale(1);
-  transform-origin: center center;
   transition: transform 260ms cubic-bezier(.2, .7, .25, 1);
   will-change: transform;
 }
 
 .saanko-image-lightbox-image.is-zoomed {
-  transform: scale(1.7);
+  transform: scale(2);
+  transition: transform 120ms ease-out;
 }
 
 .saanko-image-lightbox-close,

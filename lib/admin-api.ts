@@ -24,7 +24,7 @@ export interface AdminEnv {
   SAANKO_IMAGES?: R2BucketLike;
 }
 
-type SheetName = "Products" | "Variants" | "VariantSizes" | "SizeCharts";
+type SheetName = "Products" | "Variants" | "VariantSizes" | "SizeCharts" | "ID Counters";
 type SheetMeta = { sheetId: number; rowCount: number; columnCount: number };
 type SheetRows = { meta: SheetMeta; rows: string[][] };
 type Workbook = { spreadsheetId: string; token: string; sheets: Record<SheetName, SheetRows> };
@@ -80,6 +80,17 @@ const PRODUCT_HEADERS = ["product_id", "product_title", "product_description", "
 const VARIANT_HEADERS = ["product_id", "variant_id", "product_color", "color_hex", "badge", "availability", "images", "public_variant_id"];
 const VARIANT_SIZE_HEADERS = ["product_id", "variant_id", "sizes", "price", "discount_type", "discount_value", "stock_quantity"];
 const SIZE_CHART_HEADERS = ["size_chart_id", "chart_name", "measurement", "unit", "XS", "S", "M", "L", "XL", "2XL"];
+const ID_COUNTER_HEADERS = ["counter_key", "counter_type", "last_number", "description"];
+const PRODUCT_PREFIXES: Record<string, string> = {
+  "Men|Kurtas": "MK",
+  "Men|Shirts": "MS",
+  "Women|Sarees": "WSa",
+  "Women|Dresses & Coord Sets": "WD",
+  "Kids|Boys": "KB",
+  "Kids|Girls": "KG",
+  "The Family Edit|Couple Sets": "TC",
+  "The Family Edit|Family Sets": "TF",
+};
 
 let cachedGoogleToken: { token: string; expiresAt: number } | null = null;
 
@@ -430,7 +441,7 @@ async function loadWorkbook(env: AdminEnv): Promise<Workbook> {
   const token = await getGoogleToken(env);
   const root = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}`;
   const metadata = await googleFetch<{ sheets?: { properties?: { sheetId?: number; title?: string; gridProperties?: { rowCount?: number; columnCount?: number } } }[] }>(`${root}?fields=sheets.properties(sheetId,title,gridProperties(rowCount,columnCount))`, token);
-  const required: SheetName[] = ["Products", "Variants", "VariantSizes", "SizeCharts"];
+  const required: SheetName[] = ["Products", "Variants", "VariantSizes", "SizeCharts", "ID Counters"];
   const sheetMap = new Map<string, SheetMeta>();
   for (const sheet of metadata.sheets ?? []) {
     const properties = sheet.properties;
@@ -439,17 +450,14 @@ async function loadWorkbook(env: AdminEnv): Promise<Workbook> {
     }
   }
   for (const name of required) if (!sheetMap.has(name)) throw new Error(`Google spreadsheet is missing the required tab: ${name}.`);
-  const ranges = [sheetRange("Products", "K"), sheetRange("Variants", "H"), sheetRange("VariantSizes", "G"), sheetRange("SizeCharts", "J")];
+  const ranges = [sheetRange("Products", "K"), sheetRange("Variants", "H"), sheetRange("VariantSizes", "G"), sheetRange("SizeCharts", "J"), sheetRange("ID Counters", "D")];
   const url = new URL(`${root}/values:batchGet`);
   for (const range of ranges) url.searchParams.append("ranges", range);
   url.searchParams.set("majorDimension", "ROWS");
-  // Read calculated values rather than formula expressions. Several catalogue
-  // columns use formulas for IDs/references, and the admin must receive their
-  // evaluated values to associate products and size-chart rows correctly.
   url.searchParams.set("valueRenderOption", "UNFORMATTED_VALUE");
   const valueResult = await googleFetch<{ valueRanges?: { values?: unknown[][] }[] }>(url.toString(), token);
   const values = valueResult.valueRanges ?? [];
-  const names: SheetName[] = ["Products", "Variants", "VariantSizes", "SizeCharts"];
+  const names: SheetName[] = ["Products", "Variants", "VariantSizes", "SizeCharts", "ID Counters"];
   const sheets = {} as Record<SheetName, SheetRows>;
   names.forEach((name, index) => {
     sheets[name] = {
@@ -457,7 +465,7 @@ async function loadWorkbook(env: AdminEnv): Promise<Workbook> {
       rows: (values[index]?.values ?? []).map((row) => (row ?? []).map((cell) => String(cell ?? ""))),
     };
   });
-  const expectedHeaders: Record<SheetName, string[]> = { Products: PRODUCT_HEADERS, Variants: VARIANT_HEADERS, VariantSizes: VARIANT_SIZE_HEADERS, SizeCharts: SIZE_CHART_HEADERS };
+  const expectedHeaders: Record<SheetName, string[]> = { Products: PRODUCT_HEADERS, Variants: VARIANT_HEADERS, VariantSizes: VARIANT_SIZE_HEADERS, SizeCharts: SIZE_CHART_HEADERS, "ID Counters": ID_COUNTER_HEADERS };
   for (const name of names) {
     const actual = sheets[name].rows[0] ?? [];
     for (let index = 0; index < expectedHeaders[name].length; index += 1) {
@@ -588,9 +596,9 @@ function updateRequestsForSheet(sheet: SheetRows, writes: Map<number, RowWrite>,
 }
 
 async function writeWorkbookBatch(workbook: Workbook, writes: Record<SheetName, Map<number, RowWrite>>): Promise<void> {
-  const widths: Record<SheetName, number> = { Products: PRODUCT_HEADERS.length, Variants: VARIANT_HEADERS.length, VariantSizes: VARIANT_SIZE_HEADERS.length, SizeCharts: SIZE_CHART_HEADERS.length };
+  const widths: Record<SheetName, number> = { Products: PRODUCT_HEADERS.length, Variants: VARIANT_HEADERS.length, VariantSizes: VARIANT_SIZE_HEADERS.length, SizeCharts: SIZE_CHART_HEADERS.length, "ID Counters": ID_COUNTER_HEADERS.length };
   const requests: unknown[] = [];
-  for (const name of ["Products", "Variants", "VariantSizes", "SizeCharts"] as SheetName[]) {
+  for (const name of ["Products", "Variants", "VariantSizes", "SizeCharts", "ID Counters"] as SheetName[]) {
     const { requests: sheetRequests, requiredRowCount } = updateRequestsForSheet(workbook.sheets[name], writes[name], widths[name]);
     if (requiredRowCount > workbook.sheets[name].meta.rowCount) {
       requests.push({ appendDimension: { sheetId: workbook.sheets[name].meta.sheetId, dimension: "ROWS", length: requiredRowCount - workbook.sheets[name].meta.rowCount } });
@@ -603,7 +611,7 @@ async function writeWorkbookBatch(workbook: Workbook, writes: Record<SheetName, 
 }
 
 function makeEmptyWrites(): Record<SheetName, Map<number, RowWrite>> {
-  return { Products: new Map(), Variants: new Map(), VariantSizes: new Map(), SizeCharts: new Map() };
+  return { Products: new Map(), Variants: new Map(), VariantSizes: new Map(), SizeCharts: new Map(), "ID Counters": new Map() };
 }
 
 function collectR2Urls(products: AdminProductRecord[]): Set<string> {
@@ -706,31 +714,158 @@ async function handleCatalogue(env: AdminEnv): Promise<Response> {
 }
 
 type SheetAllocators = Record<SheetName, () => number>;
+type IdCounterState = {
+  last: Map<string, number>;
+  rows: Map<string, number>;
+  allocateProduct(prefix: string): string;
+  allocateVariant(productId: string): string;
+};
 
-function writeProductUpdate(workbook: Workbook, product: DraftProduct, resolvedImages: Map<string, string>, chartIds: Map<string, string>, writes: Record<SheetName, Map<number, RowWrite>>, usedIds: { productIds: Set<string>; variantIds: Set<string>; publicSlugs: Set<string>; publicVariantIds: Set<string> }, allocators: SheetAllocators): string {
-  const productId = cleanString(product.productId) || `prd_${randomId(14)}`;
-  if (!product.productId && usedIds.productIds.has(productId)) throw new Error("Could not allocate a unique product ID. Please retry.");
+function normalizeCategory(category: string): string {
+  const value = cleanString(category).toLowerCase();
+  if (["family", "family edit", "the family edit"].includes(value)) {return "The Family Edit";}
+  const canonical = Object.keys(FIXED_CATEGORY_SUBCATEGORIES).find((item) => item.toLowerCase() === value);
+  if (!canonical) {throw new Error("Choose one of the fixed Saanko categories.");}
+  return canonical;
+}
+
+function categoryPrefix(category: string,subcategory: string): string {
+  const normalizedCategory = normalizeCategory(category);
+  const normalizedSubcategory = cleanString(subcategory);
+  const key = `${normalizedCategory}|${normalizedSubcategory}`;
+  const prefix = PRODUCT_PREFIXES[key];
+  if (!prefix) {throw new Error("Choose a valid category and subcategory combination.");}
+  return prefix;
+}
+
+function numericSuffix(value: string, expression: RegExp): number {
+  const match = expression.exec(value);
+  if (!match) return 0;
+  const number = Number(match[1]);
+  return Number.isSafeInteger(number) && number >= 0 ? number : 0;
+}
+
+function createIdCounterState(workbook: Workbook, writes: Record<SheetName, Map<number, RowWrite>>, counterRowAllocator: () => number): IdCounterState {
+  const rows = new Map<string, number>();
+  const last = new Map<string, number>();
+  const productPrefixSet = new Set(Object.values(PRODUCT_PREFIXES));
+  const validVariantCounterKey =
+    /^(?:MK|MS|WSa|WD|KB|KG|TC|TF)\d+$/;
+  for (let index = 1; index < workbook.sheets["ID Counters"].rows.length; index += 1) {
+    const row = workbook.sheets["ID Counters"].rows[index] ?? [];
+    const key = cleanString(row[0]);
+    const type = cleanString(row[1]);
+    if (!key) continue;
+    const expectedType = productPrefixSet.has(key) ? "product" : validVariantCounterKey.test(key) ? "variant" : null;
+    if (!expectedType) { throw new Error(`ID Counters row ${index + 1} has an invalid counter_key "${key}".`);}
+    if (type !== expectedType) {throw new Error(`ID Counters row ${index + 1}: counter_key "${key}" must use counter_type "${expectedType}".`);}
+    if (rows.has(key)) throw new Error(`ID Counters contains duplicate counter_key "${key}".`);
+    const parsed = Number(cleanString(row[2]) || 0);
+    if (!Number.isSafeInteger(parsed) || parsed < 0) throw new Error(`ID Counters row ${index + 1} has an invalid last_number.`);
+    rows.set(key, index + 1);
+    last.set(key, parsed);
+  }
+
+  const inferred = new Map<string, number>();
+  for (const prefix of Object.values(PRODUCT_PREFIXES)) inferred.set(prefix, 0);
+  for (const row of workbook.sheets.Products.rows.slice(1)) {
+    const productId = cleanString(row[0]);
+    for (const prefix of Object.values(PRODUCT_PREFIXES)) {
+      const number = numericSuffix(productId, new RegExp(`^${prefix}(\\d+)$`));
+      if (number > (inferred.get(prefix) ?? 0)) inferred.set(prefix, number);
+    }
+  }
+  for (const [key, number] of inferred) {
+    if (!rows.has(key)) rows.set(key, counterRowAllocator());
+    const current = Math.max(last.get(key) ?? 0, number);
+    last.set(key, current);
+    addRowWrite(writes["ID Counters"], rows.get(key)!, [key, "product", current, Object.entries(PRODUCT_PREFIXES).find(([, value]) => value === key)?.[0].split("|")[1] ?? "Product IDs"]);
+  }
+
+  // Preserve every existing variant counter, including counters for products
+  // that have since been deleted. Seed missing counters from the current sheet.
+  const activeProductIds = new Set<string>();
+  for (const row of workbook.sheets.Products.rows.slice(1)) {
+    const productId = cleanString(row[0]);
+    if (productId) activeProductIds.add(productId);
+  }
+  const inferredVariant = new Map<string, number>();
+  for (const row of workbook.sheets.Variants.rows.slice(1)) {
+    const productId = cleanString(row[0]);
+    const variantId = cleanString(row[1]);
+    if (!productId || !variantId) continue;
+    const number = numericSuffix(variantId, new RegExp(`^${productId}-V(\\d+)$`));
+    inferredVariant.set(productId, Math.max(inferredVariant.get(productId) ?? 0, number));
+  }
+  for (const productId of activeProductIds) {
+    const key = productId;
+    if (!rows.has(key)) rows.set(key, counterRowAllocator());
+    const current = Math.max(last.get(key) ?? 0, inferredVariant.get(key) ?? 0);
+    last.set(key, current);
+    addRowWrite(writes["ID Counters"], rows.get(key)!, [key, "variant", current, `Variants of ${productId}`]);
+  }
+
+  function persist(key: string, type: "product" | "variant", description: string): void {
+    let rowNumber = rows.get(key);
+    if (!rowNumber) {
+      rowNumber = counterRowAllocator();
+      rows.set(key, rowNumber);
+    }
+    addRowWrite(writes["ID Counters"], rowNumber, [key, type, last.get(key) ?? 0, description]);
+  }
+
+  return {
+    last,
+    rows,
+    allocateProduct(prefix: string): string {
+      let number = last.get(prefix) ?? 0;
+      let candidate = "";
+      do {
+        number += 1;
+        candidate = `${prefix}${number}`;
+      } while (workbook.sheets.Products.rows.some((row) => cleanString(row[0]) === candidate) || [...writes.Products.values()].some((write) => cleanString(write.values[0]) === candidate));
+      last.set(prefix, number);
+      persist(prefix, "product", Object.entries(PRODUCT_PREFIXES).find(([, value]) => value === prefix)?.[0].split("|")[1] ?? "Product IDs");
+      return candidate;
+    },
+    allocateVariant(productId: string): string {
+      let number = last.get(productId) ?? 0;
+      let candidate = "";
+      do {
+        number += 1;
+        candidate = `${productId}-V${number}`;
+      } while (workbook.sheets.Variants.rows.some((row) => cleanString(row[1]) === candidate) || [...writes.Variants.values()].some((write) => cleanString(write.values[1]) === candidate));
+      last.set(productId, number);
+      persist(productId, "variant", `Variants of ${productId}`);
+      return candidate;
+    },
+  };
+}
+
+function writeProductUpdate(
+  workbook: Workbook,
+  product: DraftProduct,
+  previousProductId: string | null,
+  resolvedImages: Map<string, string>,
+  chartIds: Map<string, string>,
+  writes: Record<SheetName, Map<number, RowWrite>>,
+  usedIds: { productIds: Set<string>; variantIds: Set<string>; publicSlugs: Set<string>; publicVariantIds: Set<string> },
+  allocators: SheetAllocators
+): string {
+  const productId = cleanString(product.productId);
+  if (!productId) throw new Error("Product ID allocation failed. Please retry.");
   usedIds.productIds.add(productId);
-  const currentProductRow = findRow(workbook.sheets.Products.rows, 0, productId);
+  const sourceProductId = previousProductId || productId;
+  const currentProductRow = findRow(workbook.sheets.Products.rows, 0, sourceProductId);
   const productRow = currentProductRow ?? allocators.Products();
   const suppliedPublicSlug = cleanString(product.publicSlug);
-  const existingPublicSlug = currentProductRow
-    ? cleanString(workbook.sheets.Products.rows[currentProductRow - 1]?.[10])
-    : "";
-  if (
-    suppliedPublicSlug &&
-    usedIds.publicSlugs.has(suppliedPublicSlug) &&
-    suppliedPublicSlug !== existingPublicSlug
-  ) {
-    throw new Error(`The public product URL slug "${suppliedPublicSlug}" is already in use.`);
-  }
+  const existingPublicSlug = currentProductRow ? cleanString(workbook.sheets.Products.rows[currentProductRow - 1]?.[10]) : "";
+  if (suppliedPublicSlug && usedIds.publicSlugs.has(suppliedPublicSlug) && suppliedPublicSlug !== existingPublicSlug) throw new Error(`The public product URL slug "${suppliedPublicSlug}" is already in use.`);
   const publicSlug = suppliedPublicSlug || uniqueSlug(product.title, usedIds.publicSlugs, "product");
   if (suppliedPublicSlug) usedIds.publicSlugs.add(suppliedPublicSlug);
   const sizeChartRef = cleanString(product.sizeChartRef);
   const existingChartIds = new Set(workbook.sheets.SizeCharts.rows.slice(1).map((row) => cleanString(row[0])).filter(Boolean));
-  if (sizeChartRef && !chartIds.has(sizeChartRef) && !existingChartIds.has(sizeChartRef)) {
-    throw new Error(`The selected size chart "${sizeChartRef}" no longer exists. Refresh the catalogue and choose it again.`);
-  }
+  if (sizeChartRef && !chartIds.has(sizeChartRef) && !existingChartIds.has(sizeChartRef)) throw new Error(`The selected size chart "${sizeChartRef}" no longer exists. Refresh the catalogue and choose it again.`);
   const sizeChartId = sizeChartRef ? chartIds.get(sizeChartRef) ?? sizeChartRef : "";
   const tags = splitComma(cleanString(product.tags)).join(", ");
   const highlights = parseKeyValues(cleanString(product.topHighlights)).map((pair) => `${pair.key}: ${pair.value}`).join("\n");
@@ -738,68 +873,47 @@ function writeProductUpdate(workbook: Workbook, product: DraftProduct, resolvedI
   const about = splitLines(cleanString(product.about)).join("\n");
   addRowWrite(writes.Products, productRow, [productId, cleanString(product.title), cleanString(product.description), tags, cleanString(product.category), cleanString(product.subcategory), highlights, style, about, sizeChartId, publicSlug]);
 
-  const oldVariantRows = rowsForProduct(workbook.sheets.Variants.rows, 0, productId);
+  const oldVariantRows = rowsForProduct(workbook.sheets.Variants.rows, 0, sourceProductId);
   const oldVariantById = new Map<string, number>();
   for (const rowNumber of oldVariantRows) {
     const variantId = cleanString(workbook.sheets.Variants.rows[rowNumber - 1]?.[1]);
     if (variantId) oldVariantById.set(variantId, rowNumber);
   }
   const reusedVariantRows = new Set<number>();
-  const oldSizeRows = rowsForProduct(workbook.sheets.VariantSizes.rows, 0, productId);
-  const availableOldSizeRows = [...oldSizeRows];
+  const oldSizeRows = rowsForProduct(workbook.sheets.VariantSizes.rows, 0, sourceProductId);
   const usedSizeRows = new Set<number>();
   const variantIdsForProduct = new Set<string>();
   const variantIdByClientKey = new Map<string, string>();
   const preassignedVariantRows = new Map<string, number>();
-
-  // Reserve all retained variant rows before assigning any new variants. This
-  // prevents a new variant at the top of the form from taking a row belonging
-  // to an existing variant that appears later in the form.
   for (const variant of product.variants) {
-    const variantId = cleanString(variant.variantId);
-    const matchedRow = variantId ? oldVariantById.get(variantId) : undefined;
-    if (matchedRow) {
-      preassignedVariantRows.set(variant.clientKey, matchedRow);
-      reusedVariantRows.add(matchedRow);
-    }
+    const oldId = cleanString((variant as DraftVariant & { previousVariantId?: string }).previousVariantId) || cleanString(variant.variantId);
+    const matchedRow = oldId ? oldVariantById.get(oldId) : undefined;
+    if (matchedRow) { preassignedVariantRows.set(variant.clientKey, matchedRow); reusedVariantRows.add(matchedRow); }
   }
   const releasedVariantRows = oldVariantRows.filter((rowNumber) => !reusedVariantRows.has(rowNumber));
   let releasedVariantIndex = 0;
-
   for (const variant of product.variants) {
-    let variantId = cleanString(variant.variantId);
-    if (!variantId) {
-      do {
-        variantId = `var_${randomId(14)}`;
-      } while (usedIds.variantIds.has(variantId));
-    }
+    const variantId = cleanString(variant.variantId);
+    if (!variantId) throw new Error(`Variant ID allocation failed for ${product.title}.`);
     if (variantIdsForProduct.has(variantId)) throw new Error(`Duplicate variant ID ${variantId} in ${product.title}.`);
     const assignedRow = preassignedVariantRows.get(variant.clientKey);
-    if (!assignedRow && usedIds.variantIds.has(variantId)) {
-      throw new Error(`Variant ID "${variantId}" is already used by another catalogue variant.`);
-    }
+    const oldId =cleanString((variant as DraftVariant & { previousVariantId?: string }).previousVariantId) || variantId;
+    const isRetainedVariant = Boolean(assignedRow) && oldId === variantId;
+    if (!isRetainedVariant && usedIds.variantIds.has(variantId)) {throw new Error(`Variant ID "${variantId}" is already used by another catalogue variant.`);}
     usedIds.variantIds.add(variantId);
     variantIdsForProduct.add(variantId);
     variantIdByClientKey.set(variant.clientKey, variantId);
     const rowNumber = assignedRow ?? releasedVariantRows[releasedVariantIndex++] ?? allocators.Variants();
     reusedVariantRows.add(rowNumber);
-    const existingPublicVariantId = assignedRow
-      ? cleanString(workbook.sheets.Variants.rows[assignedRow - 1]?.[7])
-      : "";
+    const existingPublicVariantId = assignedRow ? cleanString(workbook.sheets.Variants.rows[assignedRow - 1]?.[7]) : "";
     const suppliedPublicVariantId = cleanString(variant.publicVariantId);
-    if (
-      suppliedPublicVariantId &&
-      usedIds.publicVariantIds.has(suppliedPublicVariantId) &&
-      suppliedPublicVariantId !== existingPublicVariantId
-    ) {
-      throw new Error(`The public variant URL ID "${suppliedPublicVariantId}" is already in use.`);
-    }
+    if (suppliedPublicVariantId && usedIds.publicVariantIds.has(suppliedPublicVariantId) && suppliedPublicVariantId !== existingPublicVariantId) throw new Error(`The public variant URL ID "${suppliedPublicVariantId}" is already in use.`);
     const publicVariantId = suppliedPublicVariantId || uniqueSlug(variant.color, usedIds.publicVariantIds, "variant");
     usedIds.publicVariantIds.add(publicVariantId);
     const images = variant.images.map((image) => image.uploadId ? resolvedImages.get(image.uploadId) : cleanString(image.url)).filter(Boolean) as string[];
     addRowWrite(writes.Variants, rowNumber, [productId, variantId, cleanString(variant.color), cleanString(variant.colorHex), (variant.badges ?? []).map(cleanString).filter(Boolean).join(", "), variant.availability, images.join("\n"), publicVariantId]);
-
   }
+  const oldSizeRowsAvailable = [...oldSizeRows];
   for (const group of product.sizeGroups) {
     const requestedSizes = group.sizes.some((size) => size.toLowerCase() === "all") ? [...ADMIN_SIZES] : group.sizes.filter((size): size is AdminSize => (ADMIN_SIZES as readonly string[]).includes(size));
     const sizes = requestedSizes.length === ADMIN_SIZES.length ? "All" : requestedSizes.join(", ");
@@ -809,7 +923,7 @@ function writeProductUpdate(workbook: Workbook, product: DraftProduct, resolvedI
     const stockQuantity = parseNumber(group.stockQuantity);
     const targetVariantIds = [...new Set((group.variantKeys ?? []).map((key) => variantIdByClientKey.get(key)).filter((id): id is string => Boolean(id)))];
     if (!targetVariantIds.length) throw new Error("A VariantSizes row has no valid target variants.");
-    const sizeRow = availableOldSizeRows.find((candidate) => !usedSizeRows.has(candidate)) ?? allocators.VariantSizes();
+    const sizeRow = oldSizeRowsAvailable.find((candidate) => !usedSizeRows.has(candidate)) ?? allocators.VariantSizes();
     usedSizeRows.add(sizeRow);
     addRowWrite(writes.VariantSizes, sizeRow, [productId, targetVariantIds.join(", "), sizes, price, discountType, discountType === "None" ? null : discountValue, stockQuantity]);
   }
@@ -843,77 +957,198 @@ async function publishUpdates(request: Request, env: AdminEnv): Promise<Response
     Variants: createAllocator(workbook.sheets.Variants),
     VariantSizes: createAllocator(workbook.sheets.VariantSizes),
     SizeCharts: createAllocator(workbook.sheets.SizeCharts),
+    "ID Counters": createAllocator(workbook.sheets["ID Counters"]),
   };
   const allocatedImages = new Map<string, string>();
   const uploadedKeys: string[] = [];
   let sheetCommitted = false;
   try {
     const editedChartIds = new Set<string>();
+    const claimedChartNames = new Set<string>();
     for (const chart of payload.newSizeCharts ?? []) {
       const chartName = cleanString(chart.chartName);
-      if (!chartName) throw new Error("Every size chart needs a name.");
-      if (!chart.measurements?.length) throw new Error(`Size chart ${chartName} needs at least one measurement row.`);
-
+      if (!chartName) { throw new Error("Every size chart needs a name."); }
+      if (!chart.measurements?.length) { throw new Error(`Size chart ${chartName} needs at least one measurement row.`); }
       const isEdit = Boolean(cleanString(chart.sizeChartId));
-      const chartId = isEdit ? cleanString(chart.sizeChartId) : `sc_${randomId(16)}`;
+      const oldChartId = cleanString(chart.sizeChartId);
+      const originalName = cleanString(chart.originalChartName);
+      const chartId = chartName;
+      if (claimedChartNames.has(chartName.toLocaleLowerCase())) { throw new Error(`The size chart name "${chartName}" is used more than once in this upload.`); }
+      let existingRows: { row: string[]; rowNumber: number }[] = [];
       if (isEdit) {
-        if (editedChartIds.has(chartId)) throw new Error(`Size chart ${chartName} was included more than once in this upload.`);
-        editedChartIds.add(chartId);
-        const originalName = cleanString(chart.originalChartName);
-        const existingRows = workbook.sheets.SizeCharts.rows
+        if (editedChartIds.has(oldChartId)) { throw new Error(`Size chart ${originalName || chartName} was included more than once in this upload.`); }
+        editedChartIds.add(oldChartId);
+        existingRows = workbook.sheets.SizeCharts.rows
           .map((row, index) => ({ row, rowNumber: index + 1 }))
-          .filter(({ row, rowNumber }) => rowNumber > 1 && (
-            cleanString(row[0]) === chartId ||
-            (originalName && cleanString(row[1]).toLocaleLowerCase() === originalName.toLocaleLowerCase())
-          ));
-        if (!existingRows.length) throw new Error(`Size chart ${chartName} no longer exists. Refresh the catalogue and try again.`);
-        chartIds.set(chart.clientKey, chartId);
-        const seen = new Set<string>();
-        chart.measurements.forEach((measurement, index) => {
-          const name = cleanString(measurement.measurement);
-          const unit = cleanString(measurement.unit);
-          if (!name || !unit) throw new Error(`Size chart ${chartName}: every measurement needs a name and unit.`);
-          const uniqueness = `${name.toLowerCase()}::${unit.toLowerCase()}`;
-          if (seen.has(uniqueness)) throw new Error(`Size chart ${chartName}: duplicate measurement ${name}.`);
-          seen.add(uniqueness);
-          const row = [chartId, chartName, name, unit, ...ADMIN_SIZES.map((size) => cleanString(measurement.values[size]))];
+          .filter(({ row, rowNumber }) =>
+            rowNumber > 1 &&
+            (
+              cleanString(row[0]) === oldChartId ||
+              (originalName &&
+                cleanString(row[1]).toLocaleLowerCase() === originalName.toLocaleLowerCase())
+            )
+          );
+        if (!existingRows.length) { throw new Error(`Size chart ${chartName} no longer exists. Refresh the catalogue and try again.`); }
+      }
+
+      // Prevent two different charts from having the same name/ID.
+      const existingRowNumbers = new Set(existingRows.map(({ rowNumber }) => rowNumber));
+      const nameAlreadyUsed = workbook.sheets.SizeCharts.rows.some((row, index) => {
+        const rowNumber = index + 1;
+        return (
+          rowNumber > 1 &&
+          !existingRowNumbers.has(rowNumber) &&
+          cleanString(row[1]).toLocaleLowerCase() === chartName.toLocaleLowerCase()
+        );
+      });
+      if (nameAlreadyUsed) { throw new Error(`A size chart named "${chartName}" already exists. Choose a different name.`); }
+      claimedChartNames.add(chartName.toLocaleLowerCase());
+      const seen = new Set<string>();
+      const measurementRows = chart.measurements.map((measurement) => {
+        const name = cleanString(measurement.measurement);
+        const unit = cleanString(measurement.unit);
+        if (!name || !unit) { throw new Error(`Size chart ${chartName}: every measurement needs a name and unit.`); }
+        const uniqueness = `${name.toLowerCase()}::${unit.toLowerCase()}`;
+        if (seen.has(uniqueness)) { throw new Error(`Size chart ${chartName}: duplicate measurement ${name}.`); }
+        seen.add(uniqueness);
+        return [
+          chartId,
+          chartName,
+          name,
+          unit,
+          ...ADMIN_SIZES.map((size) => cleanString(measurement.values[size])),
+        ];
+      });
+
+      // Map both the admin's client key and every previous ID to the new name-based ID.
+      chartIds.set(chart.clientKey, chartId);
+      if (isEdit) {
+        const previousChartIds = new Set<string>([
+          oldChartId,
+          ...existingRows.map(({ row }) => cleanString(row[0])),
+        ]);
+
+        for (const previousId of previousChartIds) {
+          if (previousId) {
+            chartIds.set(previousId, chartId);
+          }
+        }
+
+        // Rewrite the chart's measurement rows with the new ID and name.
+        measurementRows.forEach((row, index) => {
           const targetRow = existingRows[index]?.rowNumber ?? allocators.SizeCharts();
           addRowWrite(writes.SizeCharts, targetRow, row);
         });
-        for (const oldRow of existingRows.slice(chart.measurements.length)) {
+
+        // Clear measurement rows that were removed from the edited chart.
+        for (const oldRow of existingRows.slice(measurementRows.length)) {
           addRowClear(writes.SizeCharts, oldRow.rowNumber, SIZE_CHART_HEADERS.length);
         }
-      } else {
-        chartIds.set(chart.clientKey, chartId);
-        const seen = new Set<string>();
-        for (const measurement of chart.measurements) {
-          const name = cleanString(measurement.measurement);
-          const unit = cleanString(measurement.unit);
-          if (!name || !unit) throw new Error(`Size chart ${chartName}: every measurement needs a name and unit.`);
-          const uniqueness = `${name.toLowerCase()}::${unit.toLowerCase()}`;
-          if (seen.has(uniqueness)) throw new Error(`Size chart ${chartName}: duplicate measurement ${name}.`);
-          seen.add(uniqueness);
-          const row = [chartId, chartName, name, unit, ...ADMIN_SIZES.map((size) => cleanString(measurement.values[size]))];
-          addRowWrite(writes.SizeCharts, allocators.SizeCharts(), row);
+
+        // Update every product referencing any previous ID for this chart.
+        for (let index = 1; index < workbook.sheets.Products.rows.length; index += 1) {
+          const row = workbook.sheets.Products.rows[index];
+          const productChartId = cleanString(row[9]);
+
+          if (!previousChartIds.has(productChartId)) continue;
+
+          const updatedRow = [...row];
+
+          while (updatedRow.length < PRODUCT_HEADERS.length) {
+            updatedRow.push("");
+          }
+
+          updatedRow[9] = chartId;
+
+          addRowWrite(
+            writes.Products,
+            index + 1,
+            updatedRow.slice(0, PRODUCT_HEADERS.length)
+          );
         }
+      } else {
+        // Create a new chart using its name as its ID.
+        measurementRows.forEach((row) => {
+          addRowWrite(writes.SizeCharts, allocators.SizeCharts(), row);
+        });
       }
     }
-
+    const idCounters = createIdCounterState(workbook, writes, allocators["ID Counters"]);
     const preparedUpdates = payload.updates.map((update) => {
       if (update.mode === "edit" && !update.product.productId) throw new Error("An edited catalogue product is missing its product ID.");
       if (update.mode === "create" && update.product.productId) throw new Error("A new product must not contain an existing product ID.");
-      const productId = update.product.productId || `prd_${randomId(14)}`;
-      if (update.mode === "create" && usedIds.productIds.has(productId)) throw new Error("Product ID collision. Please retry.");
-      if (update.mode === "create") usedIds.productIds.add(productId);
-      const oldProduct = beforeProducts.find((product) => product.productId === productId);
-      if (update.mode === "edit" && !oldProduct) throw new Error(`Product ${productId} no longer exists. Refresh the catalogue and try again.`);
-      return { ...update, product: { ...update.product, productId, publicSlug: update.product.publicSlug || oldProduct?.publicSlug || "" } };
+      const oldProduct = update.mode === "edit" ? beforeProducts.find((product) => product.productId === cleanString(update.product.productId)) : undefined;
+      if (update.mode === "edit" && !oldProduct) throw new Error(`Product ${cleanString(update.product.productId)} no longer exists. Refresh the catalogue and try again.`);
+      const normalizedCategory = normalizeCategory(update.product.category);
+      const normalizedSubcategory = cleanString(update.product.subcategory);
+      const targetPrefix = categoryPrefix( normalizedCategory, normalizedSubcategory);
+      const categoryChanged = Boolean(oldProduct && (normalizeCategory(oldProduct.category) !== normalizedCategory || cleanString(oldProduct.subcategory) !== normalizedSubcategory));
+      const previousProductId = oldProduct?.productId ?? null;
+      const productId = update.mode === "create" || categoryChanged ? idCounters.allocateProduct(targetPrefix) : oldProduct!.productId;
+      if (usedIds.productIds.has(productId) && productId !== previousProductId) throw new Error(`Product ID ${productId} is already in use. Please retry.`);
+      usedIds.productIds.add(productId);
+      const oldVariantsById = new Map((oldProduct?.variants ?? []).map((variant) => [variant.variantId, variant]));
+      if (categoryChanged && previousProductId) {
+        let carriedMaximum = Math.max(idCounters.last.get(productId) ?? 0, idCounters.last.get(previousProductId) ?? 0);
+        for (const variant of update.product.variants) {
+          const oldVariantId = cleanString(variant.variantId);
+          if (!oldVariantId || !oldVariantsById.has(oldVariantId)) {continue;}
+          carriedMaximum = Math.max(carriedMaximum,numericSuffix(oldVariantId,new RegExp(`^${previousProductId}-V(\\d+)$`)));
+        }
+        idCounters.last.set(productId, carriedMaximum);
+        if (!idCounters.rows.has(productId)) {idCounters.rows.set(productId, allocators["ID Counters"]());}
+        addRowWrite(
+          writes["ID Counters"],
+          idCounters.rows.get(productId)!,
+          [
+            productId,
+            "variant",
+            carriedMaximum,
+            `Variants of ${productId}`,
+          ]
+        );
+      }
+      const preparedVariants = update.product.variants.map((variant) => {
+        const oldVariantId = cleanString(variant.variantId);
+        const oldVariant = oldVariantId ? oldVariantsById.get(oldVariantId) : undefined;
+        let variantId = oldVariantId;
+        if (categoryChanged && oldVariant) {
+          const suffix = numericSuffix(oldVariantId, new RegExp(`^${previousProductId}-V(\\d+)$`));
+          variantId = suffix > 0 ? `${productId}-V${suffix}` : idCounters.allocateVariant(productId);
+          (variant as DraftVariant & { previousVariantId?: string }).previousVariantId = oldVariantId;
+        } else if (!oldVariant) {
+          variantId = idCounters.allocateVariant(productId);
+        }
+        if (!variantId) variantId = idCounters.allocateVariant(productId);
+        return { ...variant, variantId };
+      });
+      return {
+        ...update,
+        product: {
+          ...update.product,
+          category: normalizedCategory,
+          subcategory: normalizedSubcategory,
+          productId,
+          variants: preparedVariants,
+          publicSlug:
+            update.product.publicSlug || oldProduct?.publicSlug || "",
+        },
+        previousProductId,
+      };
     });
     const seenProductIds = new Set<string>();
     for (const update of preparedUpdates) {
       const productId = update.product.productId!;
       if (seenProductIds.has(productId)) throw new Error(`Product ${productId} appears more than once in the update queue.`);
       seenProductIds.add(productId);
+    }
+
+    const seenPreviousProductIds = new Set<string>();
+    for (const update of preparedUpdates) {
+      const previousProductId = update.previousProductId;
+      if (!previousProductId) continue;
+      if (seenPreviousProductIds.has(previousProductId)) {throw new Error(`Product ${previousProductId} appears more than once in the update queue.`);}
+      seenPreviousProductIds.add(previousProductId);
     }
 
     const imageUploadList: {
@@ -923,13 +1158,15 @@ async function publishUpdates(request: Request, env: AdminEnv): Promise<Response
       productId: string;
       variantId: string;
     }[] = [];
+    const seenUploadIds = new Set<string>();
     let totalBytes = 0;
     for (const update of preparedUpdates) {
       for (const variant of update.product.variants) {
-        const actualVariantId = variant.variantId || `var_${randomId(14)}`;
-        variant.variantId = actualVariantId;
+        const actualVariantId = cleanString(variant.variantId);
+        if (!actualVariantId) throw new Error(`Variant ID allocation failed for ${update.product.title}.`);
         for (const image of variant.images) {
-          if (!image.uploadId) continue;
+          if (!image.uploadId || seenUploadIds.has(image.uploadId)) {continue;}
+          seenUploadIds.add(image.uploadId);
           const fileValue = form.get(`file:${image.uploadId}`);
           if (!(fileValue instanceof File)) throw new Error(`Image ${image.uploadId} was not attached to the publish request.`);
           if (fileValue.size <= 0 || fileValue.size > MAX_IMAGE_BYTES) {
@@ -960,7 +1197,7 @@ async function publishUpdates(request: Request, env: AdminEnv): Promise<Response
 
     for (const update of preparedUpdates) {
       validateDraftProduct(update.product);
-      writeProductUpdate(workbook, update.product, allocatedImages, chartIds, writes, usedIds, allocators);
+      writeProductUpdate(workbook, update.product, update.previousProductId, allocatedImages, chartIds, writes, usedIds, allocators);
     }
     await writeWorkbookBatch(workbook, writes);
     sheetCommitted = true;

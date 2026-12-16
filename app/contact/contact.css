@@ -73,14 +73,14 @@
   margin-left: calc(-1 * var(--paper-overlap));
   padding: 0 0 2% 14%;
 
-  background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.png") center / cover no-repeat;
+  background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.webp") center / cover no-repeat;
 
   /* Torn left edge */
   -webkit-mask-image:
-    url("/torn-edge-mask-right.png"),
+    url("/torn-edge-mask-right.webp"),
     linear-gradient(to right, transparent 0, transparent var(--torn-width), #000 var(--torn-width));
   mask-image:
-    url("/torn-edge-mask-right.png"),
+    url("/torn-edge-mask-right.webp"),
     linear-gradient(to right, transparent 0, transparent var(--torn-width), #000 var(--torn-width));
   -webkit-mask-size: var(--torn-width) 100%, 100% 100%;
   mask-size: var(--torn-width) 100%, 100% 100%;
@@ -635,16 +635,11 @@
   .contact-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 150px auto;
+    grid-template-rows: auto auto;
     width: 100%;
-    height: 100%;
+    height: auto;
     min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scroll-behavior: smooth;
-    overscroll-behavior-y: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    overflow: visible;
   }
 
   .contact-page::-webkit-scrollbar {
@@ -656,7 +651,7 @@
     grid-column: 1;
     grid-row: 1;
     width: 100%;
-    height: 150px;
+    height: 25vh;
     min-height: 0;
     overflow: hidden;
   }
@@ -678,18 +673,18 @@
     grid-template-rows: auto auto;
     align-self: start;
     width: 100%;
-    height: auto;
+    height: calc(100% + 4%);
     min-width: 0;
     min-height: 0;
     margin: 0;
-    padding: 28px 22px 18%;
+    padding: 28px 22px 20px;
     gap: 30px;
-    background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.png") center / cover no-repeat;
+    background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.webp") center / cover no-repeat;
     -webkit-mask-image:
-      url("/torn-edge-mask-bottom.png"),
+      url("/torn-edge-mask-bottom.webp"),
       linear-gradient(to bottom, transparent 0, transparent 41px, #000 42px, #000 100%);
     mask-image:
-      url("/torn-edge-mask-bottom.png"),
+      url("/torn-edge-mask-bottom.webp"),
       linear-gradient(to bottom, transparent 0, transparent 41px, #000 42px, #000 100%);
     -webkit-mask-size: 100% 42px, 100% 100%;
     mask-size: 100% 42px, 100% 100%;
@@ -699,7 +694,7 @@
     mask-repeat: no-repeat, no-repeat;
     -webkit-mask-composite: source-over;
     mask-composite: add;
-    top: -35px;
+    top: -4%;
   }
 
   /* Introduction */
@@ -777,7 +772,7 @@
     grid-row: 2;
     display: flex;
     align-items: center;
-    width: 100%;
+    width: 90%;
     height: 26px;
     min-width: 0;
     min-height: 0;

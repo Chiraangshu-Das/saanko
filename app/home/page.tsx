@@ -1,11 +1,16 @@
+
 import Hero from "@/components/Hero";
 import HomeMainCardStack from "@/components/HomeMainCardStack";
+import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <div className="home-grid">
-      <Hero />
-      <HomeMainCardStack />
-    </div>
+    <>
+      <main className="home-grid">
+        <Hero />
+        <HomeMainCardStack />
+      </main>
+      <Footer />
+    </>
   );
 }

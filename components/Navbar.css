@@ -1,19 +1,21 @@
-*{
+
+* {
   user-select: none;
   -webkit-user-drag: none;
   box-sizing: border-box;
 }
 
-/*SAANKO NAVBAR*/
+/* SAANKO NAVBAR */
 .saanko-navbar {
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: 94px;
+  height: 105px;
+  min-height: 105px;
   z-index: 100;
 }
 
-/* DESKTOP FIVE-COLUMN GRID*/
+/* DESKTOP FIVE-COLUMN GRID */
 .navbar-desktop-grid {
   width: 100%;
   height: 100%;
@@ -27,7 +29,7 @@
   align-items: center;
 }
 
-/*Common column*/
+/* COMMON COLUMN */
 .navbar-column {
   position: relative;
   width: 100%;
@@ -37,7 +39,7 @@
   justify-content: center;
 }
 
-/*DECORATIVE IMAGES*/
+/* DECORATIVE IMAGES */
 .navbar-decoration {
   height: 100%;
   overflow: hidden;
@@ -51,7 +53,7 @@
   object-position: center;
 }
 
-/*LEFT NAVIGATION*/
+/* LEFT NAVIGATION */
 .navbar-left-links {
   white-space: nowrap;
   justify-content: space-around;
@@ -70,7 +72,7 @@
     color 0.25s ease;
 }
 
-/*Underline hover animation*/
+/* UNDERLINE HOVER ANIMATION */
 .navbar-left-links a::after,
 .navbar-right-links > a:not(.navbar-cart)::after {
   content: "";
@@ -97,7 +99,7 @@
   opacity: 0.7;
 }
 
-/*CENTRE BRAND IMAGE*/
+/* CENTRE BRAND IMAGE */
 .navbar-brand {
   width: 100%;
   height: 100%;
@@ -119,7 +121,7 @@
   object-position: center;
 }
 
-/*RIGHT NAVIGATION AND CART*/
+/* RIGHT NAVIGATION AND CART */
 .navbar-right-links {
   display: flex;
   justify-content: space-around;
@@ -138,7 +140,7 @@
     opacity 0.25s ease;
 }
 
-/*Cart text*/
+/* CART TEXT */
 .navbar-cart-label {
   display: none;
   color: inherit;
@@ -171,12 +173,14 @@
   opacity: 0.7;
 }
 
-.navbar-cart svg,.mobile-cart svg {
+.navbar-cart svg,
+.mobile-cart svg {
   display: block;
 }
 
-/*MOBILE ELEMENTS HIDDEN ON DESKTOP*/
-.navbar-mobile,.mobile-menu-panel {
+/* MOBILE ELEMENTS HIDDEN ON DESKTOP */
+.navbar-mobile,
+.mobile-menu-panel {
   display: none;
 }
 
@@ -192,11 +196,12 @@
   }
 }
 
-/*MOBILE FIVE-COLUMN GRID*/
+/* MOBILE FIVE-COLUMN GRID */
 @media (orientation: portrait) {
 
   .saanko-navbar {
-    height: 94px;
+    height: 105px;
+    min-height: 105px;
   }
 
   .navbar-desktop-grid {
@@ -217,14 +222,14 @@
     align-items: center;
   }
 
-  /*COLUMN 1: LEFT DECORATION*/
+  /* COLUMN 1: LEFT DECORATION */
   .mobile-decoration-left {
     grid-column: 1;
     grid-row: 1;
     justify-content: flex-start;
   }
 
-  /*COLUMN 2: HAMBURGER*/
+  /* COLUMN 2: HAMBURGER */
   .mobile-menu-button {
     grid-column: 2;
     grid-row: 1;
@@ -258,7 +263,7 @@
       opacity 0.25s ease;
   }
 
-  /* Hamburger to close icon */
+  /* HAMBURGER TO CLOSE ICON */
   .menu-icon.is-open span:first-child {
     transform: translateY(7.5px) rotate(45deg);
   }
@@ -271,7 +276,7 @@
     transform: translateY(-7.5px) rotate(-45deg);
   }
 
-  /*COLUMN 3: CENTRE BRAND*/
+  /* COLUMN 3: CENTRE BRAND */
   .mobile-brand {
     grid-column: 3;
     grid-row: 1;
@@ -280,7 +285,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
 
   .mobile-brand img {
@@ -295,7 +300,7 @@
     object-position: center;
   }
 
-  /*COLUMN 4: SHOPPING CART*/
+  /* COLUMN 4: SHOPPING CART */
   .mobile-cart {
     grid-column: 4;
     grid-row: 1;
@@ -336,13 +341,13 @@
     transform: scaleX(1);
     transform-origin: left;
   }
-  
+
   .mobile-cart:hover {
     transform: translateY(4px);
     opacity: 0.7;
   }
 
-  /*COLUMN 5: RIGHT DECORATION*/
+  /* COLUMN 5: RIGHT DECORATION */
   .mobile-decoration-right {
     grid-column: 5;
     grid-row: 1;
@@ -366,18 +371,19 @@
     object-position: center;
   }
 
-  .mobile-decoration-right img{
+  .mobile-decoration-right img {
     object-position: 0 5px;
   }
 
-  /*MOBILE DROPDOWN MENU*/
+  /* MOBILE DROPDOWN MENU */
   .mobile-menu-panel {
     position: absolute;
     top: 100%;
     left: 0;
     z-index: 100;
     width: 50%;
-    height: calc(100vh - 95px);
+    height: calc(100vh - 105px);
+    height: calc(100dvh - 105px);
     display: flex;
     padding: 10px 10px 30px;
     justify-content: space-evenly;
@@ -390,7 +396,10 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translate(-100%, 11px);
+
+    /* FIX: No additional vertical translation */
+    transform: translateX(-100%);
+
     transition:
       opacity 0.45s ease,
       visibility 0.45s ease,
@@ -401,14 +410,14 @@
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transform: translate(0, 11px);
+    transform: translateX(0);
   }
 
-  /*MENU LINKS*/
+  /* MENU LINKS */
   .mobile-menu-panel a {
     position: relative;
     display: flex;
-    justify-content: space-between; 
+    justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     width: 100%;
@@ -424,7 +433,7 @@
       opacity 0.3s ease;
   }
 
-  /*SUBTLE HOVER EFFECT*/
+  /* SUBTLE HOVER EFFECT */
   .mobile-menu-panel a:hover {
     color: #9a7050;
     padding-left: 10px;
@@ -453,11 +462,11 @@
 .navbar-left-links a.active,
 .navbar-right-links a.active,
 .mobile-menu-panel a.active {
-  color: #c93b2b !important; /* Change this red color code to whatever shade you prefer */
+  color: #c93b2b !important;
   opacity: 1 !important;
 }
 
-/* 1. Base underline setup for the entire Cart container (Text + Icon) */
+/* CART UNDERLINE */
 .navbar-cart::after,
 .mobile-cart::after {
   content: "";
@@ -473,13 +482,14 @@
   transition: transform 0.3s ease;
 }
 
-/* Optional: Trigger the full underline on hover too */
+/* CART HOVER UNDERLINE */
 .navbar-cart:hover::after,
 .mobile-cart:hover::after {
   transform: scaleX(1);
   transform-origin: left;
 }
 
+/* ACTIVE LINKS */
 .navbar-left-links a.active,
 .navbar-right-links a.active,
 .mobile-cart.active,
@@ -488,7 +498,8 @@
   opacity: 1;
 }
 
-.navbar-cart.active,.mobile-cart.active {
+.navbar-cart.active,
+.mobile-cart.active {
   transform: translateY(-4px);
 }
 
@@ -511,7 +522,7 @@
   color: #c93b2b;
 }
 
-
+/* CART ICON WRAPPER */
 .navbar-cart-icon-wrap {
   position: relative;
   display: inline-flex;
@@ -520,6 +531,7 @@
   flex-shrink: 0;
 }
 
+/* CART COUNT BADGE */
 .cart-count-badge {
   position: absolute;
   top: -8px;

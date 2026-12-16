@@ -30,7 +30,13 @@
   overscroll-behavior-y: contain;
 
   border-top: 1px solid #aa6e3a;
-  background: linear-gradient(rgba(224, 191, 114, 0.496), rgba(255, 255, 255, 0.37)), url("/contact-background.png") center / cover fixed;
+  background:
+    linear-gradient(
+      rgba(224, 191, 114, 0.496),
+      rgba(255, 255, 255, 0.37)
+    ),
+    url("/contact-background.webp") center / cover fixed;
+
   color: var(--story-ink);
   font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
 
@@ -67,7 +73,7 @@
 
 .story-eyebrow {
   display: block;
-  margin-bottom: 16px;
+  margin-bottom: 11px;
 
   color: var(--story-brown);
   font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
@@ -86,15 +92,15 @@
   position: relative;
 
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: stretch;
 
   flex: 0 0 auto;
   width: 100%;
   min-width: 0;
-  min-height: 100%;
+  min-height: 0;
 
-  padding: clamp(55px, 8vh, 100px) clamp(35px, 7vw, 110px);
+  padding: clamp(34px, 5vh, 62px) clamp(28px, 5vw, 78px);
   border-bottom: 1px solid var(--story-line);
 }
 
@@ -108,7 +114,7 @@
   justify-content: center;
 
   min-width: 0;
-  padding: 35px clamp(25px, 4vw, 65px);
+  padding: 24px clamp(20px, 3vw, 48px);
 }
 
 .story-opening {
@@ -150,7 +156,7 @@
 }
 
 .opening-brand {
-  margin-top: 24px;
+  margin-top: 17px;
 }
 
 .opening-brand h2 {
@@ -173,8 +179,6 @@
   text-transform: uppercase;
 }
 
-/* Opening botanical corner */
-
 .opening-corner-ornament {
   position: absolute;
   top: 2%;
@@ -186,14 +190,12 @@
   pointer-events: none;
 }
 
-/* Small floral flourish below the brand name */
-
 .opening-floral-ornament {
   display: block;
   width: min(75%, 270px);
   height: 35px;
   object-fit: contain;
-  margin: 25px auto 0;
+  margin: 17px auto 0;
   pointer-events: none;
 }
 
@@ -213,7 +215,7 @@
 }
 
 .introduction-content h2 {
-  margin: 0 0 18px;
+  margin: 0 0 13px;
 
   color: var(--story-burgundy);
   font-family: "Bodoni MT", "Didot", Georgia, serif;
@@ -228,22 +230,21 @@
   width: min(70%, 230px);
   height: 20px;
   object-fit: contain;
-  margin: 0 auto 20px;
-
+  margin: 0 auto 15px;
   opacity: 0.65;
 }
 
 .introduction-copy {
-  padding-top: 20px;
+  padding-top: 15px;
   border-top: 1px solid var(--story-line);
 }
 
 .introduction-copy p {
-  margin: 0 0 17px;
+  margin: 0 0 12px;
 
   color: var(--story-ink);
   font-size: clamp(14px, 1.08vw, 16px);
-  line-height: 1.85;
+  line-height: 1.75;
   text-align: left;
 }
 
@@ -265,9 +266,9 @@
   flex: 0 0 auto;
   width: 100%;
   min-width: 0;
-  min-height: 100%;
+  min-height: 0;
 
-  padding: clamp(55px, 8vh, 100px) clamp(35px, 9vw, 140px);
+  padding: clamp(40px, 6vh, 70px) clamp(28px, 7vw, 105px);
   border-bottom: 1px solid var(--story-line);
 }
 
@@ -276,13 +277,13 @@
 
   width: 100%;
   max-width: 1100px;
-  margin: 0 auto clamp(38px, 5vh, 60px);
+  margin: 0 auto clamp(24px, 3.5vh, 42px);
 
   text-align: center;
 }
 
 .founder-heading .story-eyebrow {
-  margin-bottom: 15px;
+  margin-bottom: 10px;
   font-size: 14px;
   letter-spacing: 0.22em;
 }
@@ -303,7 +304,7 @@
   width: min(38%, 190px);
   height: 24px;
   object-fit: contain;
-  margin: 17px auto 0;
+  margin: 12px auto 0;
 }
 
 .founder-content {
@@ -311,7 +312,7 @@
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: center;
 
-  gap: clamp(40px, 7vw, 105px);
+  gap: clamp(28px, 4.5vw, 70px);
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
@@ -320,12 +321,12 @@
 .founder-biography {
   position: relative;
   min-width: 0;
-  padding: 12px 0;
+  padding: 5px 0;
 }
 
 .founder-intro-mark {
   display: block;
-  margin-bottom: 19px;
+  margin-bottom: 13px;
 
   color: var(--story-gold);
   font-family: "Bodoni MT", "Didot", Georgia, serif;
@@ -336,11 +337,11 @@
 }
 
 .founder-biography p {
-  margin: 0 0 21px;
+  margin: 0 0 15px;
 
   color: var(--story-ink);
-  font-size: clamp(15px, 1.2vw, 17px);
-  line-height: 1.9;
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.78;
   text-align: left;
 }
 
@@ -359,7 +360,7 @@
   justify-content: center;
 
   min-width: 0;
-  padding: 15px;
+  padding: 9px;
 }
 
 .founder-photo-decoration {
@@ -375,8 +376,8 @@
   position: relative;
   z-index: 1;
 
-  width: min(100%, 390px);
-  aspect-ratio: 0.82;
+  width: min(100%, 350px);
+  aspect-ratio: 0.88;
 
   overflow: hidden;
   padding: 9px;
@@ -446,10 +447,10 @@
   flex: 0 0 auto;
   width: 100%;
   min-width: 0;
-  min-height: 100%;
+  min-height: 0;
 
-  gap: clamp(40px, 6vw, 90px);
-  padding: clamp(60px, 9vh, 105px) clamp(35px, 9vw, 140px);
+  gap: clamp(28px, 4vw, 60px);
+  padding: clamp(42px, 6vh, 75px) clamp(28px, 7vw, 105px);
 }
 
 .closing-visual {
@@ -460,7 +461,7 @@
 }
 
 .closing-photo-frame {
-  width: min(100%, 450px);
+  width: min(100%, 400px);
   aspect-ratio: 0.95;
 
   overflow: hidden;
@@ -498,11 +499,11 @@
 .closing-message {
   position: relative;
   min-width: 0;
-  padding-bottom: 65px;
+  padding-bottom: 35px;
 }
 
 .closing-heading {
-  margin-bottom: 25px;
+  margin-bottom: 18px;
   text-align: left;
 }
 
@@ -526,13 +527,12 @@
   height: 22px;
   object-fit: contain;
   object-position: left center;
-  margin-top: 20px;
-
+  margin-top: 14px;
   opacity: 0.68;
 }
 
 .closing-copy-panel {
-  padding-top: 23px;
+  padding-top: 17px;
   border-top: 1px solid var(--story-line);
 }
 
@@ -549,7 +549,7 @@
 .closing-bird-ornament {
   position: absolute;
   right: 0;
-  bottom: -5px;
+  bottom: 0;
 
   width: clamp(85px, 11vw, 135px);
   height: auto;
@@ -564,14 +564,12 @@
 
 @media (max-width: 900px) and (min-width: 651px) {
   .story-overview {
-    padding-right: 4%;
-    padding-left: 4%;
+    padding: 36px 3%;
   }
 
   .story-opening,
   .story-introduction {
-    padding-right: 22px;
-    padding-left: 22px;
+    padding: 20px 17px;
   }
 
   .opening-content h1 {
@@ -591,8 +589,7 @@
   }
 
   .founder-section {
-    padding-right: 6%;
-    padding-left: 6%;
+    padding: 42px 5%;
   }
 
   .founder-heading h2 {
@@ -600,11 +597,11 @@
   }
 
   .founder-content {
-    gap: 30px;
+    gap: 23px;
   }
 
   .founder-photo-frame {
-    width: min(100%, 310px);
+    width: min(100%, 285px);
   }
 
   .founder-biography p {
@@ -613,13 +610,12 @@
   }
 
   .story-closing {
-    gap: 30px;
-    padding-right: 6%;
-    padding-left: 6%;
+    gap: 24px;
+    padding: 44px 5%;
   }
 
   .closing-photo-frame {
-    width: min(100%, 340px);
+    width: min(100%, 300px);
   }
 
   .closing-heading h2 {
@@ -633,30 +629,20 @@
 
 @media (max-width: 650px) {
   .story-page {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
     background-attachment: scroll;
   }
-
-  .story-page::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Opening and introduction */
 
   .story-overview {
     display: flex;
     flex-direction: column;
-
-    min-height: 0;
-    padding: 25px 7% 40px;
+    padding: 18px 7% 30px;
   }
 
   .story-opening {
     position: relative;
 
-    min-height: 75svh;
-    padding: 45px 8px;
+    min-height: 0;
+    padding: 35px 8px 28px;
 
     border-right: 0;
     border-bottom: 1px solid var(--story-line);
@@ -681,7 +667,7 @@
   }
 
   .opening-brand {
-    margin-top: 20px;
+    margin-top: 16px;
   }
 
   .opening-brand h2 {
@@ -696,11 +682,11 @@
   .opening-floral-ornament {
     width: 75%;
     height: 30px;
-    margin-top: 22px;
+    margin-top: 15px;
   }
 
   .story-introduction {
-    padding: 50px 5px 12px;
+    padding: 36px 5px 8px;
   }
 
   .story-eyebrow {
@@ -710,361 +696,6 @@
 
   .introduction-content h2 {
     font-size: clamp(34px, 8.5vw, 45px);
-  }
-
-  .introduction-copy p {
-    font-size: 15px;
-    line-height: 1.8;
-  }
-
-  /* Founder sections */
-
-  .founder-section {
-    min-height: 0;
-    padding: 58px 8% 68px;
-  }
-
-  .founder-heading {
-    margin-bottom: 30px;
-  }
-
-  .founder-heading .story-eyebrow {
-    font-size: 12px;
-  }
-
-  .founder-heading h2 {
-    font-size: clamp(30px, 7.5vw, 41px);
-    line-height: 1.2;
-  }
-
-  .founder-heading-ornament {
-    width: min(48%, 170px);
-    height: 20px;
-    margin-top: 13px;
-  }
-
-  .founder-content {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 30px;
-  }
-
-  .founder-visual,
-  .founder-sreyashi .founder-visual {
-    order: 1;
-    padding: 10px;
-  }
-
-  .founder-biography,
-  .founder-sreyashi .founder-biography {
-    order: 2;
-  }
-
-  .founder-photo-frame {
-    width: min(82%, 330px);
-    aspect-ratio: 0.85;
-  }
-
-  .founder-photo-caption {
-    font-size: 9px;
-  }
-
-  .founder-intro-mark {
-    margin-bottom: 14px;
-    font-size: 23px;
-  }
-
-  .founder-biography p {
-    font-size: 15px;
-    line-height: 1.8;
-    margin-bottom: 17px;
-  }
-
-  /* Closing */
-
-  .story-closing {
-    display: flex;
-    flex-direction: column;
-    gap: 34px;
-
-    min-height: 0;
-    padding: 58px 8% 70px;
-  }
-
-  .closing-visual {
-    width: 100%;
-  }
-
-  .closing-photo-frame {
-    width: min(86%, 350px);
-  }
-
-  .closing-photo-caption {
-    font-size: 9px;
-    letter-spacing: 0.13em;
-  }
-
-  .closing-message {
-    width: 100%;
-    padding-bottom: 65px;
-  }
-
-  .closing-heading {
-    margin-bottom: 22px;
-  }
-
-  .closing-heading h2 {
-    font-size: clamp(34px, 8.5vw, 45px);
-  }
-
-  .closing-copy-panel p {
-    font-size: 15px;
-    line-height: 1.8;
-  }
-
-  .closing-bird-ornament {
-    right: 0;
-    bottom: 0;
-    width: 95px;
-    opacity: 0.45;
-  }
-}
-
-/* =========================================================
-   SMALL MOBILE
-========================================================= */
-
-@media (max-width: 380px) {
-  .story-overview {
-    padding-right: 6%;
-    padding-left: 6%;
-  }
-
-  .opening-content h1 {
-    font-size: 46px;
-  }
-
-  .opening-brand h2 {
-    font-size: 64px;
-  }
-
-  .founder-section,
-  .story-closing {
-    padding-right: 7%;
-    padding-left: 7%;
-  }
-
-  .founder-heading h2 {
-    font-size: 28px;
-  }
-
-  .founder-photo-frame {
-    width: 88%;
-  }
-}
-
-/* =========================================================
-   ACCESSIBILITY
-========================================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  .founder-photo-window img {
-    transition: none;
-  }
-}
-
-/* =========================================================
-   BRAND STORY — REFINED SPACING
-========================================================= */
-
-/* Remove unnecessary full-screen section heights */
-
-.story-overview,
-.founder-section,
-.story-closing {
-  min-height: 0;
-}
-
-/* ---------- OPENING + INTRODUCTION ---------- */
-
-.story-overview {
-  padding: clamp(34px, 5vh, 62px) clamp(28px, 5vw, 78px);
-}
-
-.story-opening,
-.story-introduction {
-  padding: 24px clamp(20px, 3vw, 48px);
-}
-
-.story-eyebrow {
-  margin-bottom: 11px;
-}
-
-.opening-brand {
-  margin-top: 17px;
-}
-
-.opening-floral-ornament {
-  margin-top: 17px;
-}
-
-.introduction-content h2 {
-  margin-bottom: 13px;
-}
-
-.introduction-divider {
-  margin-bottom: 15px;
-}
-
-.introduction-copy {
-  padding-top: 15px;
-}
-
-.introduction-copy p {
-  margin-bottom: 12px;
-  line-height: 1.75;
-}
-
-/* ---------- FOUNDER SECTIONS ---------- */
-
-.founder-section {
-  padding: clamp(40px, 6vh, 70px) clamp(28px, 7vw, 105px);
-}
-
-.founder-heading {
-  margin-bottom: clamp(24px, 3.5vh, 42px);
-}
-
-.founder-heading .story-eyebrow {
-  margin-bottom: 10px;
-}
-
-.founder-heading-ornament {
-  margin-top: 12px;
-}
-
-.founder-content {
-  gap: clamp(28px, 4.5vw, 70px);
-}
-
-.founder-biography {
-  padding: 5px 0;
-}
-
-.founder-intro-mark {
-  margin-bottom: 13px;
-}
-
-.founder-biography p {
-  margin-bottom: 15px;
-  font-size: clamp(14px, 1.1vw, 16px);
-  line-height: 1.78;
-}
-
-.founder-visual {
-  padding: 9px;
-}
-
-.founder-photo-frame {
-  width: min(100%, 350px);
-  aspect-ratio: 0.88;
-}
-
-/* ---------- CLOSING SECTION ---------- */
-
-.story-closing {
-  gap: clamp(28px, 4vw, 60px);
-  padding: clamp(42px, 6vh, 75px) clamp(28px, 7vw, 105px);
-}
-
-.closing-photo-frame {
-  width: min(100%, 400px);
-}
-
-.closing-message {
-  padding-bottom: 35px;
-}
-
-.closing-heading {
-  margin-bottom: 18px;
-}
-
-.closing-divider {
-  margin-top: 14px;
-}
-
-.closing-copy-panel {
-  padding-top: 17px;
-}
-
-.closing-bird-ornament {
-  bottom: 0;
-}
-
-/* =========================================================
-   TABLET SPACING
-========================================================= */
-
-@media (max-width: 900px) and (min-width: 651px) {
-  .story-overview {
-    padding: 36px 3%;
-  }
-
-  .story-opening,
-  .story-introduction {
-    padding: 20px 17px;
-  }
-
-  .founder-section {
-    padding: 42px 5%;
-  }
-
-  .founder-content {
-    gap: 23px;
-  }
-
-  .founder-photo-frame {
-    width: min(100%, 285px);
-  }
-
-  .story-closing {
-    gap: 24px;
-    padding: 44px 5%;
-  }
-
-  .closing-photo-frame {
-    width: min(100%, 300px);
-  }
-}
-
-/* =========================================================
-   MOBILE SPACING
-========================================================= */
-
-@media (max-width: 650px) {
-  .story-overview {
-    padding: 18px 7% 30px;
-  }
-
-  .story-opening {
-    min-height: 0;
-    padding: 35px 8px 28px;
-  }
-
-  .opening-brand {
-    margin-top: 16px;
-  }
-
-  .opening-floral-ornament {
-    margin-top: 15px;
-  }
-
-  .story-introduction {
-    padding: 36px 5px 8px;
-  }
-
-  .introduction-content h2 {
     margin-bottom: 12px;
   }
 
@@ -1093,12 +724,38 @@
     margin-bottom: 23px;
   }
 
+  .founder-heading .story-eyebrow {
+    font-size: 12px;
+  }
+
+  .founder-heading h2 {
+    font-size: clamp(30px, 7.5vw, 41px);
+    line-height: 1.2;
+  }
+
+  .founder-heading-ornament {
+    width: min(48%, 170px);
+    height: 20px;
+    margin-top: 13px;
+  }
+
   .founder-content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     gap: 21px;
   }
 
-  .founder-visual {
+  .founder-visual,
+  .founder-sreyashi .founder-visual {
+    order: 1;
     padding: 7px;
+  }
+
+  .founder-biography,
+  .founder-sreyashi .founder-biography {
+    order: 2;
+    padding: 0;
   }
 
   .founder-photo-frame {
@@ -1106,12 +763,13 @@
     aspect-ratio: 0.88;
   }
 
-  .founder-biography {
-    padding: 0;
+  .founder-photo-caption {
+    font-size: 9px;
   }
 
   .founder-intro-mark {
     margin-bottom: 11px;
+    font-size: 23px;
   }
 
   .founder-biography p {
@@ -1123,21 +781,38 @@
   /* Closing */
 
   .story-closing {
-    min-height: 0;
+    display: flex;
+    flex-direction: column;
     gap: 25px;
+
+    min-height: 0;
     padding: 43px 8% 52px;
+  }
+
+  .closing-visual {
+    width: 100%;
   }
 
   .closing-photo-frame {
     width: min(82%, 320px);
   }
 
+  .closing-photo-caption {
+    font-size: 9px;
+    letter-spacing: 0.13em;
+  }
+
   .closing-message {
+    width: 100%;
     padding-bottom: 43px;
   }
 
   .closing-heading {
     margin-bottom: 17px;
+  }
+
+  .closing-heading h2 {
+    font-size: clamp(34px, 8.5vw, 45px);
   }
 
   .closing-copy-panel {
@@ -1151,10 +826,13 @@
 
   .closing-bird-ornament {
     width: 85px;
+    opacity: 0.45;
   }
 }
 
-/* ---------- SMALL MOBILE ---------- */
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
 
 @media (max-width: 380px) {
   .story-overview {
@@ -1183,5 +861,55 @@
     gap: 21px;
     padding-top: 36px;
     padding-bottom: 43px;
+  }
+
+  .founder-heading h2 {
+    font-size: 28px;
+  }
+
+  .founder-photo-frame {
+    width: 88%;
+  }
+}
+
+/* =========================================================
+   TABLET + MOBILE — USE THE GLOBAL SITE SCROLLER
+   Covers portrait and landscape tablets.
+========================================================= */
+
+@media (max-width: 1400px) and (orientation: portrait) {
+  .story-page {
+    grid-row: auto;
+
+    width: 100%;
+    height: auto;
+    min-height: 0;
+
+    overflow: visible;
+    overscroll-behavior-y: auto;
+
+    scrollbar-width: none;
+    background-attachment: scroll;
+  }
+
+  .story-page::-webkit-scrollbar {
+    display: none;
+  }
+
+  .story-overview,
+  .founder-section,
+  .story-closing {
+    flex-shrink: 0;
+    min-height: 0;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .founder-photo-window img {
+    transition: none;
   }
 }

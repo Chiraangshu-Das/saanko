@@ -6,6 +6,7 @@ import {
 
 export { CatalogueDO } from "./lib/catalogue-do";
 export { CatalogueGatewayDO } from "./lib/catalogue-gateway-do";
+export { AdminMutationDO } from "./lib/admin-mutation-do";
 
 const INITIAL_GATEWAY_COUNT = 6;
 const EXPANSION_BATCH_SIZE = 5;
@@ -141,8 +142,25 @@ export default {
   ): Promise<Response> {
     const url = new URL(request.url);
 
+    
     // Authenticated admin API.
     if (url.pathname.startsWith("/api/admin")) {
+      const isMutation =
+        (url.pathname === "/api/admin/publish" &&
+          request.method === "POST") ||
+        (url.pathname === "/api/admin/product" &&
+          request.method === "DELETE");
+
+      if (isMutation) {
+        const id = env.ADMIN_MUTATIONS.idFromName(
+          "global-admin-mutations"
+        );
+
+        const stub = env.ADMIN_MUTATIONS.get(id);
+
+        return stub.fetch(request);
+      }
+
       return handleAdminRequest(
         request,
         env as unknown as AdminEnv

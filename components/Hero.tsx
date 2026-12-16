@@ -8,7 +8,7 @@ export default function Hero() {
       {/* HERO IMAGE */}
       <div className="hero-image">
         <img
-          src="/hero-image.png"
+          src="/hero-image.webp"
           alt="Saanko traditional ethnic wear collection"
         />
       </div>
@@ -16,7 +16,7 @@ export default function Hero() {
       {/* HERO PAPER PANEL */}
       <div className="hero-panel">
         <img
-          src="/hero-svg-2.png"
+          src="/hero-svg-2.webp"
           alt="svg"
           aria-hidden="true"
           className="hero-mobile"
@@ -49,13 +49,13 @@ export default function Hero() {
         {/* DECORATIVE ILLUSTRATION */}
         <div className="hero-illustration">
           <img
-            src="/hero-svg.png"
+            src="/hero-svg.webp"
             alt="svg"
             aria-hidden="true"
             className="hero-illustration-desktop"
           />
           <img
-            src="/hero-svg-1.png"
+            src="/hero-svg-1.webp"
             alt="svg"
             aria-hidden="true"
             className="hero-illustration-mobile"

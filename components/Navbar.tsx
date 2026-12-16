@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/components/CartProvider";
 import "./Navbar.css";
@@ -20,6 +20,7 @@ const menuLinks = [
   ...navbarLinks,
   { label: "CART", href: "/cart" },
   { label: "BRAND STORY", href: "/brand-story" },
+  { label: "POLICY", href: "/policy" },
 ];
 
 function ShoppingBag() {
@@ -65,6 +66,16 @@ function CartIcon({ count }: { count: number }) {
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {if (!menuOpen) return;
+    function handleOutsideClick(event: MouseEvent) {
+      const target = event.target as Element;
+      if (!target.closest(".mobile-menu-panel") && !target.closest(".mobile-menu-button")) { setMenuOpen(false);}
+    }
+    document.addEventListener("click", handleOutsideClick);
+    return () => {document.removeEventListener("click", handleOutsideClick);};}, [menuOpen]
+  );
+
   const pathname = usePathname();
 
   const { unseenAdditions, isHydrated } = useCart();
@@ -84,7 +95,7 @@ export default function Navbar() {
       {/* Desktop navbar */}
       <div className="navbar-desktop-grid">
         <div className="navbar-column navbar-decoration">
-          <img src="/navbar-left.png" alt="svg" />
+          <img src="/navbar-left.webp" alt="svg" />
         </div>
 
         <nav className="navbar-column navbar-left-links">
@@ -106,7 +117,7 @@ export default function Navbar() {
           }`}
         >
           <img
-            src="/Saanko_logo.png"
+            src="/Saanko_logo.webp"
             alt="Saanko - The Bridge between Tradition and modernity"
           />
         </a>
@@ -135,14 +146,14 @@ export default function Navbar() {
         </nav>
 
         <div className="navbar-column navbar-decoration">
-          <img src="/navbar-right-1.png" alt="svg" />
+          <img src="/navbar-right-1.webp" alt="svg" />
         </div>
       </div>
 
       {/* Mobile navbar */}
       <div className="navbar-mobile">
         <div className="mobile-decoration mobile-decoration-left">
-          <img src="/navbar-left-1.png" alt="svg" />
+          <img src="/navbar-left-1.webp" alt="svg" />
         </div>
 
         <button
@@ -155,7 +166,7 @@ export default function Navbar() {
         </button>
 
         <a href="/home" className="mobile-brand">
-          <img src="/Saanko_logo.png" alt="Saanko" />
+          <img src="/Saanko_logo.webp" alt="Saanko" />
         </a>
 
         <a
@@ -170,7 +181,7 @@ export default function Navbar() {
         </a>
 
         <div className="mobile-decoration mobile-decoration-right">
-          <img src="/navbar-right.png" alt="" />
+          <img src="/navbar-right.webp" alt="" />
         </div>
       </div>
 

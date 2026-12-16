@@ -25,14 +25,14 @@ export type MaincardProps = {
 ------------------------------------------------------- */
 
 const DEFAULT_SUBCATEGORY_IMAGES: Record<string, string[]> = {
-  shirts: ["/shirts-first.png"],
-  kurtas: ["/kurtas-first.png"],
-  sarees: ["/sarees-first.png"],
-  dresses: ["/dresses-first.png"],
-  boys: ["/boys-first.png"],
-  girls: ["/girls-first.png"],
-  "couple-sets": ["/couples-first.png"],
-  "family-sets": ["/family-first.png"],
+  shirts: ["/shirts-first.webp"],
+  kurtas: ["/kurtas-first.webp"],
+  sarees: ["/sarees-first.webp"],
+  dresses: ["/dresses-first.webp"],
+  boys: ["/boys-first.webp"],
+  girls: ["/girls-first.webp"],
+  "couple-sets": ["/couples-first.webp"],
+  "family-sets": ["/family-first.webp"],
 };
 
 type PanelKind = "all" | "subcategory";

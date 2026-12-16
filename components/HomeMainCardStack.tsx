@@ -32,7 +32,7 @@ const MAIN_CARD_DEFINITIONS: MaincardDefinition[] = [
       type: 1,
       Category: "MEN",
       href: "/men",
-      src: "/men_image.png",
+      src: "/men_image.webp",
       tags: [
         { label: "Shirts", href: "/men/shirts" },
         { label: "Kurtas", href: "/men/kurtas" },
@@ -46,7 +46,7 @@ const MAIN_CARD_DEFINITIONS: MaincardDefinition[] = [
       type: 2,
       Category: "WOMEN",
       href: "/women",
-      src: "/women_image.png",
+      src: "/women_image.webp",
       tags: [
         {
           label: "Dresses & Coord Sets",
@@ -66,7 +66,7 @@ const MAIN_CARD_DEFINITIONS: MaincardDefinition[] = [
       type: 3,
       Category: "KIDS",
       href: "/kids",
-      src: "/kids_image.png",
+      src: "/kids_image.webp",
       tags: [
         { label: "Boys", href: "/kids/boys" },
         { label: "Girls", href: "/kids/girls" },
@@ -80,7 +80,7 @@ const MAIN_CARD_DEFINITIONS: MaincardDefinition[] = [
       type: 4,
       Category: "THE FAMILY EDIT",
       href: "/family-edit",
-      src: "/family_image.png",
+      src: "/family_image.webp",
       tags: [
         {
           label: "Couple Sets",

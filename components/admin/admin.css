@@ -21,7 +21,7 @@
   padding: clamp(12px, 2.3vw, 30px);
   background:
     linear-gradient(rgba(231, 218, 192, .58), rgba(255, 252, 246, .72)),
-    url("/contact-background.png") center / cover fixed;
+    url("/contact-background.webp") center / cover fixed;
   color: var(--admin-ink);
   font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;

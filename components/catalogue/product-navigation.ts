@@ -108,6 +108,7 @@ export function rememberProductReturnPath(slug: string): void {
 
   try {
     const catalogueScroller =
+      document.querySelector<HTMLElement>(".site-content") ??
       document.querySelector<HTMLElement>(".catalogue-page");
 
     if (catalogueScroller) {

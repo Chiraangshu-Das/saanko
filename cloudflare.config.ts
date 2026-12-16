@@ -21,6 +21,7 @@ export default defineConfig({
     exports: {
       CatalogueDO: exports.durableObject({ storage: "sqlite" }),
       CatalogueGatewayDO: exports.durableObject({ storage: "sqlite" }),
+      AdminMutationDO: exports.durableObject({ storage: "sqlite" }),
     },
     env: {
       ASSETS: bindings.assets(),
@@ -39,6 +40,10 @@ export default defineConfig({
       CATALOGUE_GATEWAYS: bindings.durableObject({
         worker: "saanko",
         exportName: "CatalogueGatewayDO",
+      }),
+      ADMIN_MUTATIONS: bindings.durableObject({
+        worker: "saanko",
+        exportName: "AdminMutationDO",
       }),
     },
   }),

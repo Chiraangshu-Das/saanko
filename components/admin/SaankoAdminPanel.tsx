@@ -304,7 +304,7 @@ function createNewChart(): DraftChart {
   return {
     clientKey: `chart-${crypto.randomUUID()}`,
     chartName: "",
-    measurements: [{ measurement: "", unit: "inches", values: {} }],
+    measurements: [{ measurement: "", unit: "Inches", values: {} }],
   };
 }
 
@@ -694,7 +694,7 @@ export default function SaankoAdminPanel() {
   }
 
   function addChartMeasurement() {
-    setChartDraft((current) => current ? { ...current, measurements: [...current.measurements, { measurement: "", unit: "inches", values: {} }] } : current);
+    setChartDraft((current) => current ? { ...current, measurements: [...current.measurements, { measurement: "", unit: "Inches", values: {} }] } : current);
   }
 
   function updateChartMeasurement(index: number, key: "measurement" | "unit", value: string) {
@@ -713,21 +713,16 @@ export default function SaankoAdminPanel() {
 
   function saveChartDraft() {
     if (!chartDraft) return;
-    if (!chartDraft.chartName.trim()) return setEditorMessage("Enter a size chart name.");
-    if (!chartDraft.measurements.length) return setEditorMessage("Add at least one measurement row.");
-    if (chartDraft.measurements.some((row) => !row.measurement.trim() || !row.unit.trim())) return setEditorMessage("Every measurement row needs a measurement name and unit.");
-
-    if (chartDraft.sizeChartId) {
-      setEditedCharts((current) => [
-        ...current.filter((chart) => chart.sizeChartId !== chartDraft.sizeChartId),
-        chartDraft,
-      ]);
+    const chartName = chartDraft.chartName.trim();
+    if (!chartName) { return setEditorMessage("Enter a size chart name."); }
+    if (!chartDraft.measurements.length) { return setEditorMessage("Add at least one measurement row."); }
+    if (chartDraft.measurements.some((row) => !row.measurement.trim() || !row.unit.trim())) { return setEditorMessage( "Every measurement row needs a measurement name and unit." ); }
+    if (chartDraft.sizeChartId) {setEditedCharts((current) => [...current.filter((chart) => chart.sizeChartId !== chartDraft.sizeChartId), { ...chartDraft, chartName },]);
+      // Keep the product linked to the chart's original ID.
+      // The backend maps this ID to the new name-based ID during publishing.
       updateDraft("sizeChartRef", chartDraft.sizeChartId);
     } else {
-      setNewCharts((current) => [
-        ...current.filter((chart) => chart.clientKey !== chartDraft.clientKey),
-        chartDraft,
-      ]);
+      setNewCharts((current) => [...current.filter((chart) => chart.clientKey !== chartDraft.clientKey),{ ...chartDraft, chartName },]);
       updateDraft("sizeChartRef", chartDraft.clientKey);
     }
     setChartModalOpen(false);
