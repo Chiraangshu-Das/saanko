@@ -200,6 +200,14 @@ function cleanString(value: unknown): string {
   return String(value ?? "").trim();
 }
 
+function normalizeMeasurementUnit(value: string): string {
+  const unit = cleanString(value);
+
+  if (unit.toLowerCase() === "inches") return "Inches";
+
+  return unit;
+}
+
 function splitComma(value: string): string[] {
   return [...new Set(value.split(",").map((part) => part.trim()).filter(Boolean))];
 }
@@ -308,7 +316,7 @@ function parseProductCatalogue(sheets: Record<SheetName, SheetRows>): { products
     const rowChartId = cleanString(row[0]);
     const chartName = cleanString(row[1]);
     const measurement = cleanString(row[2]);
-    const unit = cleanString(row[3]);
+    const unit = normalizeMeasurementUnit(cleanString(row[3]));
     if (!chartName || !measurement || !unit) continue;
     const chartKey = chartName.trim().toLocaleLowerCase();
     let chart = chartRows.get(chartKey);
@@ -1006,7 +1014,7 @@ async function publishUpdates(request: Request, env: AdminEnv): Promise<Response
       const seen = new Set<string>();
       const measurementRows = chart.measurements.map((measurement) => {
         const name = cleanString(measurement.measurement);
-        const unit = cleanString(measurement.unit);
+        const unit = normalizeMeasurementUnit(measurement.unit);
         if (!name || !unit) { throw new Error(`Size chart ${chartName}: every measurement needs a name and unit.`); }
         const uniqueness = `${name.toLowerCase()}::${unit.toLowerCase()}`;
         if (seen.has(uniqueness)) { throw new Error(`Size chart ${chartName}: duplicate measurement ${name}.`); }
